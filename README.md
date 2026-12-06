@@ -1,7 +1,7 @@
 <table>
 <tr>
     <td>
-        <img src="https://raw.githubusercontent.com/gregcy/eacprice/master/public/images/calculator.webp" width="100" alt="Cyprus Electricity Calculator">
+        <img src="public/images/calculator.webp" width="100" alt="Cyprus Electricity Calculator">
     </td>
     <td>
         <h1>Cyprus Electricity Calculator</h1>
@@ -11,32 +11,83 @@
 
 ## About the Cyprus Electricity Calculator
 
-The Cyprus Electricity Calculator is a web application that allows users to calculate the cost of electricity in Cyprus. The application is built using the Laravel PHP framework.
+The Cyprus Electricity Calculator is a web application that works out the cost of electricity in Cyprus from the tariffs, charges and fuel adjustments of the Electricity Authority of Cyprus (EAC). It is built with Laravel, and it is available in Greek and English.
 
-There are two ways to get information about electricity costs. 
-1. Use the calculator available on the web interface. 
-2. Access the information via the API.
+You can get the cost of electricity in two ways:
 
-There is a filament based administration interface that allows the management of the tariffs and prices used by the application to perform the calculations.
+1. Use the calculator on the website.
+2. Call the API (see [API](#api) below).
 
-You can see a live version of the application at [https://electricity-calculator.cy/](https://electricity-calculator.cy/)
- 
+The tariffs and charges are managed in a [Filament](https://filamentphp.com) admin interface at `/admin`.
+
+You can see a live version of the application at [https://electricity-calculator.cy/](https://electricity-calculator.cy/).
+
+## Where the numbers come from
+
+- **Fuel adjustments** are imported from the EAC website by the `app:import-eac-data` command, which the scheduler runs twice a day (12:00 and 17:00). Each run is logged and you can see the log in the admin.
+- **Tariffs** (per tariff code) and **charges** such as VAT, the Public Service Obligation and the RES and ES Fund are entered in the admin.
+
+## API
+
+The API has one endpoint, `GET /api/getCurrentRate`. It returns the current cost of one kWh in euro with a breakdown. Parameters:
+
+- `tariffCode`: `01` single-rate domestic (default), `02` two-rate domestic, `08` vulnerable customers.
+- `creditUnits`: `1` if you have credit units from net metering (default `0`).
+
+```bash
+curl "https://electricity-calculator.cy/api/getCurrentRate?tariffCode=01"
+```
+
+```json
+{
+  "measurement": "€/kWh",
+  "total": 0.340024,
+  "breakdown": {
+    "electricityGeneration": 0.1789,
+    "networkUsage": 0.0393,
+    "fuelAdjustment": 0.096314,
+    "publicServiceObligation": 0.00051,
+    "resEsFund": 0.005,
+    "vat": 0.015751
+  }
+}
+```
+
+The full specification is in [`api.yaml`](api.yaml) (OpenAPI 3), and the rendered documentation is at [electricity-calculator.cy/api](https://electricity-calculator.cy/api).
 
 ## Installation/Setup
 
-This is a standard Laravel application. The following steps should be sufficient to get the application up and running. You will need to have a database setup and the relevant credentials available.
+### With Laravel Sail (Docker)
 
-1. Clone the repository
-2. Run `composer install`
-3. Run `npm install`
-4. Copy the `.env.example` file to `.env` and customise
-5. Run `php artisan migrate`
-6. Run `php artisan serve`
-7. run `npm run dev`
+The repository includes a Sail `compose.yaml` with MySQL and Redis.
 
-Please note that the registration of new users is disabled by default. To enable this you will need to uncomment the relevant code in the `routes/auth.php` file (lines 15-18).
+1. Clone the repository.
+2. Copy `.env.example` to `.env`, set `DB_HOST=mysql`, `REDIS_HOST=redis` and `EAC_ADJUSTMENT_URL` (the EAC fuel adjustment page), and customise the rest.
+3. Install the PHP dependencies (this needs PHP and Composer on the host, or see the [Sail documentation](https://laravel.com/docs/sail#installing-composer-dependencies-for-existing-projects)): `composer install`
+4. Start the containers: `vendor/bin/sail up -d`
+5. Generate an application key and run the migrations: `vendor/bin/sail artisan key:generate` and `vendor/bin/sail artisan migrate`
+6. Create an admin user: `vendor/bin/sail artisan make:filament-user`
+7. Install and build the front end: `vendor/bin/sail npm install` and `vendor/bin/sail npm run dev`
+8. Enter the tariffs and charges in the admin, then import the fuel adjustments once: `vendor/bin/sail artisan app:import-eac-data`
 
+### Without Docker
 
+You need PHP 8.4, Composer, Node.js and a MySQL database.
+
+1. Clone the repository.
+2. Run `composer install` and `npm install`.
+3. Copy `.env.example` to `.env`, then set the database credentials and `EAC_ADJUSTMENT_URL`.
+4. Run `php artisan key:generate`, `php artisan migrate` and `php artisan make:filament-user`.
+5. Run `php artisan serve` and `npm run dev`.
+6. Enter the tariffs and charges in the admin, then run `php artisan app:import-eac-data` once.
+
+To keep the fuel adjustments current, run the Laravel scheduler (`php artisan schedule:run` every minute from cron).
+
+Registration of new users is disabled. To enable it, uncomment the `register` routes in `routes/auth.php`.
+
+## Deployment
+
+The live site is deployed by a git push to the server.
 
 ## License
 
