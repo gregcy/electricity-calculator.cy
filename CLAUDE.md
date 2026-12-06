@@ -1,3 +1,47 @@
+# Cyprus Electricity Calculator
+
+Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cyprus) tariffs. It has a bilingual web calculator, a public JSON API and a Filament admin at `/admin` where the price data is kept. The repo is public (MIT): never commit secrets or personal data.
+
+## Domain
+
+- `Tariff`: the prices for one tariff code over a date range (energy, network and ancillary charges, normal and reduced rates, supply and meter-reading charges, subsidies). Codes: `01` single-rate domestic, `02` two-rate domestic, `08` vulnerable customers.
+- `Cost`: named, dated charges looked up by `name`: `VAT` (optionally for one tariff `code`), `Public Service Obligation`, `RES and ES Fund`.
+- `Adjustment`: the monthly fuel adjustment, imported from EAC.
+- `Parserlog`: one row for each import step, with its success or error message. You can view them in the admin.
+- The calculation lives in `app/Traits/EACTrait.php` (`calculateEACCost01/02/08`, which fill an `App\Classes\EacCosts`). It has two callers: `CalculatorController` for the web form (`GET`/`POST /{lang?}`), which uses `formatCostsCalculator`, and `GetCurrentRate` for the API, which uses `formatCostsAPI`.
+
+## Data import
+
+- `app:import-eac-data` (`app/Console/Commands/ImportEacData.php`, logic in `app/Classes/EacImporter.php`) runs `twiceDaily(12, 17)` from `app/Console/Kernel.php`.
+- It imports **only fuel adjustments**. It reads the first `<table>` on the page at `EAC_ADJUSTMENT_URL` (`config('app.eac_adjustment_url')`), keeps the `LOW` voltage rows and runs `updateOrCreate` once for each month. Tariffs and costs are entered by hand in the admin.
+- Known quirks: the year is hard-coded to the current year (EAC's table shows a stale one), and records are saved with `user_id` 1, so that user must exist.
+- When EAC changes its page, the import fails or saves nonsense. Check the latest `Parserlog` rows, then fix the column indexes in `EacImporter::importAdjustmentData()`.
+
+## Structure
+
+- The app runs Laravel 13 but keeps the Laravel 10 layout: `app/Http/Kernel.php` (middleware), `app/Console/Kernel.php` (schedule), `app/Exceptions/Handler.php`, `app/Providers/RouteServiceProvider.php`, and a classic `bootstrap/app.php`. Don't migrate it to the new layout unless asked.
+- Locales: `en` and `el`, chosen by URL prefix (`/en/`, `/el/`) through `codezero/laravel-localizer` (`config/localizer.php`). Strings use English keys and are translated in `lang/el.json`. Every user-facing string needs a Greek entry. `lang/en/*.php` holds the framework defaults.
+- Tests are still mostly the Breeze defaults. The calculation has no tests yet.
+
+## Public API
+
+- `GET /api/getCurrentRate?tariffCode=01|02|08&creditUnits=0|1`, routed in `routes/api.php`.
+- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php` and `formatCostsAPI`. `public/api/index.php` is a pre-built Redoc page of it, served directly by the web server at `/api`: rebuild it when `api.yaml` changes. `openapitools.json` is left over from an earlier attempt and is unused (the generator isn't in `package.json`).
+
+## Local development
+
+- Use Sail (`compose.yaml`). If other Sail projects hold the default ports, override them for the session: `FORWARD_DB_PORT=33062 FORWARD_REDIS_PORT=63792 APP_PORT=8082 VITE_PORT=5182 vendor/bin/sail up -d`.
+- A fresh database has no tariffs or costs. Add them in the admin, and set `EAC_ADJUSTMENT_URL` in `.env` before running the import. `/api/getCurrentRate` currently returns a 500 until there is data.
+
+## Deployment
+
+- Deployment is manual: `git push prod master`. It never happens automatically and only Greg triggers it. The post-receive hook and the scheduler cron come from home-network's `setup_site` role (`ansible/playbooks/roles/web/setup_site/templates/git/laravel.hook.j2`, `ansible/playbooks/sites/setup_electricity-calculator.cy.yml`). The hook installs dependencies, builds assets, migrates and rebuilds caches.
+
+## Docs and tracking
+
+- Design specs go in `docs/specs/YYYY-MM-DD-<topic>-design.md` and plans in `docs/plans/YYYY-MM-DD-<topic>.md`. This overrides skill defaults.
+- Work is tracked in Plane, in the project "Electricity Calculator" (ELEC).
+
 <laravel-boost-guidelines>
 === foundation rules ===
 
@@ -30,7 +74,7 @@ This application is a Laravel application and its main Laravel ecosystems packag
 This project has domain-specific skills available. You MUST activate the relevant skill whenever you work in that domain—don't wait until you're stuck.
 
 - `livewire-development` — Use for any task or question involving Livewire. Activate if user mentions Livewire, wire: directives, or Livewire-specific concepts like wire:model, wire:click, wire:sort, or islands, invoke this skill. Covers building new components, debugging reactivity issues, real-time form validation, drag-and-drop, loading states, migrating from Livewire 3 to 4, converting component formats (SFC/MFC/class-based), and performance optimization. Do not use for non-Livewire reactive UI (React, Vue, Alpine-only, Inertia.js) or standard Laravel forms without Livewire.
-- `pest-testing` — Use this skill for Pest PHP testing in Laravel projects only. Trigger whenever any test is being written, edited, fixed, or refactored — including fixing tests that broke after a code change, adding assertions, converting PHPUnit to Pest, adding datasets, and TDD workflows. Always activate when the user asks how to write something in Pest, mentions test files or directories (tests/Feature, tests/Unit) or architecture tests. Covers: it()/expect() syntax, datasets, mocking, browser testing, arch(), Livewire component tests, RefreshDatabase, and all Pest 4 features. Do not use for editing factories, seeders, migrations, controllers, models, or non-test PHP code.
+- `pest-testing` — Use this skill for Pest PHP testing in Laravel projects only. Trigger whenever any test is being written, edited, fixed, or refactored — including fixing tests that broke after a code change, adding assertions, converting PHPUnit to Pest, adding datasets, and TDD workflows. Always activate when the user asks how to write something in Pest, mentions test files or directories (tests/Feature, tests/Unit, tests/Browser), or needs browser testing, smoke testing multiple pages for JS errors, or architecture tests. Covers: it()/expect() syntax, datasets, mocking, browser testing (visit/click/fill), smoke testing, arch(), Livewire component tests, RefreshDatabase, and all Pest 4 features. Do not use for factories, seeders, migrations, controllers, models, or non-test PHP code.
 - `tailwindcss-development` — Always invoke when the user's message includes 'tailwind' in any form. Also invoke for: building responsive grid layouts (multi-column card grids, product grids), flex/grid page structures (dashboards with sidebars, fixed topbars, mobile-toggle navs), styling UI components (cards, tables, navbars, pricing sections, forms, inputs, badges), adding dark mode variants, fixing spacing or typography, and Tailwind v3/v4 work. The core use case: writing or fixing Tailwind utility classes in HTML templates (Blade, JSX, Vue). Skip for backend PHP logic, database queries, API routes, JavaScript with no HTML/CSS component, CSS file audits, build tool configuration, and vanilla CSS.
 
 ## Conventions
@@ -216,32 +260,6 @@ protected function isAccessible(User $user, ?string $path = null): bool
 ## Vite Error
 
 - If you receive an "Illuminate\Foundation\ViteException: Unable to locate file in Vite manifest" error, you can run `vendor/bin/sail npm run build` or ask the user to run `vendor/bin/sail npm run dev` or `vendor/bin/sail composer run dev`.
-
-=== laravel/v12 rules ===
-
-# Laravel 12
-
-- CRITICAL: ALWAYS use `search-docs` tool for version-specific Laravel documentation and updated code examples.
-- This project upgraded from Laravel 10 without migrating to the new streamlined Laravel file structure.
-- This is perfectly fine and recommended by Laravel. Follow the existing structure from Laravel 10. We do not need to migrate to the new Laravel structure unless the user explicitly requests it.
-
-## Laravel 10 Structure
-
-- Middleware typically lives in `app/Http/Middleware/` and service providers in `app/Providers/`.
-- There is no `bootstrap/app.php` application configuration in a Laravel 10 structure:
-    - Middleware registration happens in `app/Http/Kernel.php`
-    - Exception handling is in `app/Exceptions/Handler.php`
-    - Console commands and schedule register in `app/Console/Kernel.php`
-    - Rate limits likely exist in `RouteServiceProvider` or `app/Http/Kernel.php`
-
-## Database
-
-- When modifying a column, the migration must include all of the attributes that were previously defined on the column. Otherwise, they will be dropped and lost.
-- Laravel 12 allows limiting eagerly loaded records natively, without external packages: `$query->latest()->limit(10);`.
-
-### Models
-
-- Casts can and likely should be set in a `casts()` method on a model rather than the `$casts` property. Follow existing conventions from other models.
 
 === livewire/core rules ===
 
