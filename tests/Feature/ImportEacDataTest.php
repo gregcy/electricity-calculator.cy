@@ -20,7 +20,7 @@ function fakeEac(?string $html = null, int $status = 200): void
 }
 
 beforeEach(function () {
-    User::factory()->create(['id' => 1, 'password' => 'password']);
+    User::factory()->create(['id' => 1]);
     $this->travelTo('2026-12-09 12:00');
 });
 
