@@ -77,7 +77,7 @@ class EacAdjustmentParser
         libxml_use_internal_errors($previous);
 
         $xpath = new DOMXPath($document);
-        $table = $xpath->query("//table[contains(concat(' ', normalize-space(@class), ' '), ' eac-table ')]")->item(0);
+        $table = $xpath->query("//table[contains(concat(' ', normalize-space(@class), ' '), ' eac-table ')][.//td[contains(concat(' ', normalize-space(@class), ' '), ' month ')]]")->item(0);
 
         if (! $table instanceof DOMElement) {
             throw new EacPageException('The fuel adjustment table (table.eac-table) is not on the page.');
@@ -187,7 +187,10 @@ class EacAdjustmentParser
      * otherwise the newest block is taken to be no later than next month.
      * Blocks must run one month apart.
      *
-     * @param  list<array{month: int, year: ?int, label: string}>  $blocks
+     * When no label has a year, the newest published month must also fall
+     * between three months ago and next month, or the guess is not trusted.
+     *
+     * @param  list<array{month: int, year: ?int, label: string, total: ?float}>  $blocks
      * @return list<Carbon>
      */
     private function resolveMonths(array $blocks, CarbonInterface $today): array
@@ -222,7 +225,34 @@ class EacAdjustmentParser
             $months[] = $expected;
         }
 
+        if ($anchor['year'] === null) {
+            $this->checkGuessedYear($blocks, $months, $today);
+        }
+
         return $months;
+    }
+
+    /**
+     * @param  list<array{total: ?float}>  $blocks
+     * @param  list<Carbon>  $months
+     */
+    private function checkGuessedYear(array $blocks, array $months, CarbonInterface $today): void
+    {
+        $published = array_keys(array_filter($blocks, fn (array $block): bool => $block['total'] !== null));
+
+        if ($published === []) {
+            return;
+        }
+
+        $newest = $months[end($published)];
+        $thisMonth = Carbon::instance($today)->startOfMonth();
+
+        if ($newest->lt($thisMonth->copy()->subMonths(3)) || $newest->gt($thisMonth->copy()->addMonth())) {
+            throw new EacPageException(sprintf(
+                'No month on the page has a year, and the newest published month works out as %s, too far from today to trust.',
+                $newest->format('F Y'),
+            ));
+        }
     }
 
     /**

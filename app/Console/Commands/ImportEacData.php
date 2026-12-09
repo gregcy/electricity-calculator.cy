@@ -23,12 +23,9 @@ class ImportEacData extends Command
      */
     protected $description = 'Import EAC data from the EAC website.';
 
-    protected $eacImporter;
-
-    public function __construct(EacImporter $eacImporter)
+    public function __construct(private EacImporter $eacImporter)
     {
         parent::__construct();
-        $this->eacImporter = $eacImporter;
     }
 
     /**
@@ -46,7 +43,7 @@ class ImportEacData extends Command
                     'message' => 'Rejected fuel adjustment month: '.$rejected,
                 ]);
             }
-            $this->info('EAC Fuel Adjustment data paresed successfully.');
+            $this->info('EAC Fuel Adjustment data parsed successfully.');
             Parserlog::create([
                 'type' => 'Fuel Adjustment Parse',
                 'status' => 'success',

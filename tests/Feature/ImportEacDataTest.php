@@ -103,3 +103,11 @@ it('logs an error when the parser hits a PHP error', function () {
 
     expect(Parserlog::where('status', 'error')->sole()->message)->toContain('boom');
 });
+
+it('reports a successful parse', function () {
+    fakeEac();
+
+    $this->artisan('app:import-eac-data')
+        ->expectsOutput('EAC Fuel Adjustment data parsed successfully.')
+        ->assertSuccessful();
+});

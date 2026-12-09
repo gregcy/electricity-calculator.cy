@@ -142,3 +142,21 @@ it('rejects a month with a cell that is not a number', function () {
     expect($result['adjustments'])->toHaveCount(11)
         ->and($result['rejected'][0])->toStartWith('2026-05');
 });
+
+it('throws when a guessed year would put the table a year early', function () {
+    $html = str_replace('January 2027', 'January', eacPage());
+
+    parseAt($html, '2026-11-30');
+})->throws(EacPageException::class);
+
+it('trusts a written year even when the page is months old', function () {
+    $months = collect(parseAt(eacPage(), '2027-06-01')['adjustments'])->pluck('start_date');
+
+    expect($months->last())->toBe('2026-12-01');
+});
+
+it('skips an eac-table without months', function () {
+    $html = str_replace('<body>', '<body><table class="eac-table"><tr><td>Other</td></tr></table>', eacPage());
+
+    expect(parseAt($html, '2026-12-09')['adjustments'])->toHaveCount(12);
+});
