@@ -1,5 +1,10 @@
 <?php
 
+use App\Providers\AppServiceProvider;
+use App\Providers\AuthServiceProvider;
+use App\Providers\EventServiceProvider;
+use App\Providers\Filament\AdminPanelProvider;
+use App\Providers\RouteServiceProvider;
 use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 
@@ -72,7 +77,7 @@ return [
 
     'timezone' => 'Asia/Nicosia',
 
-     /*
+    /*
     |--------------------------------------------------------------------------
     | EAC Adjustment URL
     |--------------------------------------------------------------------------
@@ -81,7 +86,7 @@ return [
     |
     */
 
-    'eac_adjustment_url' => env('EAC_ADJUSTMENT_URL'),
+    'eac_adjustment_url' => env('EAC_ADJUSTMENT_URL', 'https://www.eac.com.cy/en/supply/for-the-house/electricity-tariffs/fuel-price-adjustment/'),
 
     /*
     |--------------------------------------------------------------------------
@@ -188,12 +193,12 @@ return [
         /*
          * Application Service Providers...
          */
-        App\Providers\AppServiceProvider::class,
-        App\Providers\AuthServiceProvider::class,
+        AppServiceProvider::class,
+        AuthServiceProvider::class,
         // App\Providers\BroadcastServiceProvider::class,
-        App\Providers\EventServiceProvider::class,
-        App\Providers\Filament\AdminPanelProvider::class,
-        App\Providers\RouteServiceProvider::class,
+        EventServiceProvider::class,
+        AdminPanelProvider::class,
+        RouteServiceProvider::class,
     ])->toArray(),
 
     /*

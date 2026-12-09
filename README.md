@@ -62,7 +62,7 @@ The full specification is in [`api.yaml`](api.yaml) (OpenAPI 3), and the rendere
 The repository includes a Sail `compose.yaml` with MySQL and Redis.
 
 1. Clone the repository.
-2. Copy `.env.example` to `.env`, set `DB_HOST=mysql`, `REDIS_HOST=redis` and `EAC_ADJUSTMENT_URL` (the EAC fuel adjustment page), and customise the rest.
+2. Copy `.env.example` to `.env`, set `DB_HOST=mysql` and `REDIS_HOST=redis`, and customise the rest. `EAC_ADJUSTMENT_URL` is optional: it defaults to EAC's fuel price adjustment page.
 3. Install the PHP dependencies (this needs PHP and Composer on the host, or see the [Sail documentation](https://laravel.com/docs/sail#installing-composer-dependencies-for-existing-projects)): `composer install`
 4. Start the containers: `vendor/bin/sail up -d`
 5. Generate an application key and run the migrations: `vendor/bin/sail artisan key:generate` and `vendor/bin/sail artisan migrate`
@@ -76,7 +76,7 @@ You need PHP 8.4, Composer, Node.js and a MySQL database.
 
 1. Clone the repository.
 2. Run `composer install` and `npm install`.
-3. Copy `.env.example` to `.env`, then set the database credentials and `EAC_ADJUSTMENT_URL`.
+3. Copy `.env.example` to `.env`, then set the database credentials.
 4. Run `php artisan key:generate`, `php artisan migrate` and `php artisan make:filament-user`.
 5. Run `php artisan serve` and `npm run dev`.
 6. Enter the tariffs and charges in the admin, then run `php artisan app:import-eac-data` once.

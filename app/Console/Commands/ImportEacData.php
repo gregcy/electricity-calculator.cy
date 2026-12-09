@@ -2,10 +2,10 @@
 
 namespace App\Console\Commands;
 
-use Exception;
-use Illuminate\Console\Command;
 use App\Classes\EacImporter;
 use App\Models\Parserlog;
+use Exception;
+use Illuminate\Console\Command;
 
 class ImportEacData extends Command
 {
@@ -36,48 +36,54 @@ class ImportEacData extends Command
      */
     public function handle()
     {
-        $eacData = [];
+        $eacData = ['adjustments' => [], 'rejected' => []];
         try {
             $eacData = $this->eacImporter->importAdjustmentData();
+            foreach ($eacData['rejected'] as $rejected) {
+                Parserlog::create([
+                    'type' => 'Fuel Adjustment Parse',
+                    'status' => 'error',
+                    'message' => 'Rejected fuel adjustment month: '.$rejected,
+                ]);
+            }
             $this->info('EAC Fuel Adjustment data paresed successfully.');
             Parserlog::create([
                 'type' => 'Fuel Adjustment Parse',
                 'status' => 'success',
-                'message' => 'Fuel Adjustment data parsed from EAC website successfully.'
+                'message' => 'Fuel Adjustment data parsed from EAC website successfully.',
             ]);
         } catch (Exception $e) {
-            $this->error('An error occurred while parsing the EAC Fuel Adjustment data from the site: ' . $e->getMessage());
+            $this->error('An error occurred while parsing the EAC Fuel Adjustment data from the site: '.$e->getMessage());
             Parserlog::create([
                 'type' => 'Fuel Adjustment Parse',
                 'status' => 'error',
-                'message' => 'Error parsing Fuel Adjustment data: ' . $e->getMessage(),
+                'message' => 'Error parsing Fuel Adjustment data: '.$e->getMessage(),
             ]);
+
             return;
         }
 
         try {
-            $created = $this->eacImporter->saveAdjustmentData($eacData);
+            $created = $this->eacImporter->saveAdjustmentData($eacData['adjustments']);
             if ($created == 0) {
                 $message = 'No new Fuel Adjustment records created.';
-            }
-            else if ($created == 1) {
+            } elseif ($created == 1) {
                 $message = '1 new Fuel Adjustment record created.';
-            }
-            else {
-                $message = $created . ' new Fuel Adjustment records created.';
+            } else {
+                $message = $created.' new Fuel Adjustment records created.';
             }
             $this->info('EAC Fuel Adjustment data imported successfully.');
             Parserlog::create([
                 'type' => 'Fuel Adjustment Import',
                 'status' => 'success',
-                'message' => $message
+                'message' => $message,
             ]);
         } catch (Exception $e) {
-            $this->error('An error occurred while importing the Fuel Adjustment data: ' . $e->getMessage());
+            $this->error('An error occurred while importing the Fuel Adjustment data: '.$e->getMessage());
             Parserlog::create([
                 'type' => 'EAC Import',
                 'status' => 'error',
-                'message' => 'Error importing EAC Fuel Adjustment data: ' . $e->getMessage(),
+                'message' => 'Error importing EAC Fuel Adjustment data: '.$e->getMessage(),
             ]);
         }
     }

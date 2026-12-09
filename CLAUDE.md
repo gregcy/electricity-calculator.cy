@@ -13,9 +13,11 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 ## Data import
 
 - `app:import-eac-data` (`app/Console/Commands/ImportEacData.php`, logic in `app/Classes/EacImporter.php`) runs `twiceDaily(12, 17)` from `app/Console/Kernel.php`.
-- It imports **only fuel adjustments**. It reads the first `<table>` on the page at `EAC_ADJUSTMENT_URL` (`config('app.eac_adjustment_url')`), keeps the `LOW` voltage rows and runs `updateOrCreate` once for each month. Tariffs and costs are entered by hand in the admin.
-- Known quirks: the year is hard-coded to the current year (EAC's table shows a stale one), and records are saved with `user_id` 1, so that user must exist.
-- When EAC changes its page, the import fails or saves nonsense. Check the latest `Parserlog` rows, then fix the column indexes in `EacImporter::importAdjustmentData()`.
+- It imports **only fuel adjustments**, for bimonthly consumers at low voltage. `config('app.eac_adjustment_url')` (`EAC_ADJUSTMENT_URL`, defaulting to EAC's fuel price adjustment page) is fetched by `EacImporter`, and `EacAdjustmentParser` reads `table.eac-table` by its CSS classes: in each month's block of rows it takes the `LOW` row and the Bimonthly consumers label. Each month is saved with `updateOrCreate` as `Bi-Monthly` / `LOW`, so EAC's values overwrite whatever is there. Tariffs and costs are entered by hand in the admin.
+- The page shows a year only where the table crosses into the next one, so the parser works out the year: a label's own year wins, otherwise the newest month is taken to be no later than next month, and the months must run consecutively.
+- A month outside the range checks (fuel price 100–3000, coefficient 0–0.01, Total and Revised −50 to 50 cent/kWh) is skipped with its own error `Parserlog`, and the other months are saved. A page-level problem (no table, no months, a label that isn't a month, months out of order) throws `EacPageException` and nothing is saved.
+- Known quirk: records are saved with `user_id` 1, so that user must exist.
+- When EAC changes its page, check the latest `Parserlog` rows, then fix `EacAdjustmentParser`. `tests/Fixtures/eac-fuel-adjustment-2026-12-09.html` is the page as it was when the parser was written.
 
 ## Structure
 
@@ -31,7 +33,7 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 ## Local development
 
 - Use Sail (`compose.yaml`). If other Sail projects hold the default ports, override them for the session: `FORWARD_DB_PORT=33062 FORWARD_REDIS_PORT=63792 APP_PORT=8082 VITE_PORT=5182 vendor/bin/sail up -d`.
-- A fresh database has no tariffs or costs. Add them in the admin, and set `EAC_ADJUSTMENT_URL` in `.env` before running the import. `/api/getCurrentRate` currently returns a 500 until there is data.
+- A fresh database has no tariffs or costs. Add them in the admin before running the import. `/api/getCurrentRate` currently returns a 500 until there is data.
 
 ## Deployment
 
