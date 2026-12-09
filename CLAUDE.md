@@ -23,7 +23,7 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 
 - The app runs Laravel 13 but keeps the Laravel 10 layout: `app/Http/Kernel.php` (middleware), `app/Console/Kernel.php` (schedule), `app/Exceptions/Handler.php`, `app/Providers/RouteServiceProvider.php`, and a classic `bootstrap/app.php`. Don't migrate it to the new layout unless asked.
 - Locales: `en` and `el`, chosen by URL prefix (`/en/`, `/el/`) through `codezero/laravel-localizer` (`config/localizer.php`). Strings use English keys and are translated in `lang/el.json`. Every user-facing string needs a Greek entry. `lang/en/*.php` holds the framework defaults.
-- Tests are still mostly the Breeze defaults. The calculation has no tests yet.
+- Logging in is Filament's only (`/admin/login`, profile at `/admin/profile`); Breeze's pages and routes were removed. Tests cover the importer, the API's empty-data answer and the admin profile. The calculation has no tests yet.
 
 ## Public API
 

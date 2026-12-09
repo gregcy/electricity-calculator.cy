@@ -83,7 +83,7 @@ You need PHP 8.4, Composer, Node.js and a MySQL database.
 
 To keep the fuel adjustments current, run the Laravel scheduler (`php artisan schedule:run` every minute from cron).
 
-Registration of new users is disabled. To enable it, uncomment the `register` routes in `routes/auth.php`.
+There is no public sign-up. Admin users are created with `php artisan make:filament-user`, sign in at `/admin/login` and change their password on the admin's profile page.
 
 ## Deployment
 
