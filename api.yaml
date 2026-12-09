@@ -31,23 +31,31 @@ paths:
             default: false
       responses:
         '200':
-          description: Successful response
+          description: >-
+            Successful response: the cost of one kWh for the latest month with data, and its parts.
+            A part that is zero for that month (for example ancillaryServices, meterReading or
+            electricitySupply) is left out of the breakdown.
           content:
             application/json:
               example:
                 measurement: €/kWh
-                total: 0.333658
+                total: 0.340024
                 breakdown:
-                  electricityGeneration: 0.1035
-                  networkUsage: 0.0302
-                  ancillaryServices: 0.0065
-                  fuelAdjustment: 0.137878
-                  publicServiceObligation: 0.00058
+                  electricityGeneration: 0.1789
+                  networkUsage: 0.0393
+                  fuelAdjustment: 0.096314
+                  publicServiceObligation: 0.00051
                   resEsFund: 0.005
-                  vat: 0.052945
+                  vat: 0.015751
         '400':
           description: Bad request
           content:
             application/json:
               example:
                 error: 'The selected tariff code is invalid.'
+        '503':
+          description: No tariff data has been entered yet
+          content:
+            application/json:
+              example:
+                error: 'No tariff data is available yet.'

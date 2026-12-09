@@ -28,7 +28,7 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 ## Public API
 
 - `GET /api/getCurrentRate?tariffCode=01|02|08&creditUnits=0|1`, routed in `routes/api.php`.
-- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php` and `formatCostsAPI`. `public/api/index.php` is a pre-built Redoc page of it, served directly by the web server at `/api`: rebuild it when `api.yaml` changes. `openapitools.json` is left over from an earlier attempt and is unused (the generator isn't in `package.json`).
+- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php` and `formatCostsAPI`. `public/api/index.php` is a pre-built Redoc page of it, served directly by the web server at `/api`: rebuild it when `api.yaml` changes, with `vendor/bin/sail npx --yes @redocly/cli build-docs api.yaml --output public/api/index.php`.
 
 ## Local development
 
