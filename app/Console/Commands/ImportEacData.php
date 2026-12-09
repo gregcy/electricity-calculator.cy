@@ -4,8 +4,8 @@ namespace App\Console\Commands;
 
 use App\Classes\EacImporter;
 use App\Models\Parserlog;
-use Exception;
 use Illuminate\Console\Command;
+use Throwable;
 
 class ImportEacData extends Command
 {
@@ -34,7 +34,7 @@ class ImportEacData extends Command
     /**
      * Execute the console command.
      */
-    public function handle()
+    public function handle(): int
     {
         $eacData = ['adjustments' => [], 'rejected' => []];
         try {
@@ -52,7 +52,7 @@ class ImportEacData extends Command
                 'status' => 'success',
                 'message' => 'Fuel Adjustment data parsed from EAC website successfully.',
             ]);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $this->error('An error occurred while parsing the EAC Fuel Adjustment data from the site: '.$e->getMessage());
             Parserlog::create([
                 'type' => 'Fuel Adjustment Parse',
@@ -60,7 +60,7 @@ class ImportEacData extends Command
                 'message' => 'Error parsing Fuel Adjustment data: '.$e->getMessage(),
             ]);
 
-            return;
+            return self::FAILURE;
         }
 
         try {
@@ -78,13 +78,17 @@ class ImportEacData extends Command
                 'status' => 'success',
                 'message' => $message,
             ]);
-        } catch (Exception $e) {
+        } catch (Throwable $e) {
             $this->error('An error occurred while importing the Fuel Adjustment data: '.$e->getMessage());
             Parserlog::create([
                 'type' => 'EAC Import',
                 'status' => 'error',
                 'message' => 'Error importing EAC Fuel Adjustment data: '.$e->getMessage(),
             ]);
+
+            return self::FAILURE;
         }
+
+        return self::SUCCESS;
     }
 }

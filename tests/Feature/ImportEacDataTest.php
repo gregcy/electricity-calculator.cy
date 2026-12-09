@@ -1,5 +1,6 @@
 <?php
 
+use App\Classes\EacAdjustmentParser;
 use App\Models\Adjustment;
 use App\Models\Parserlog;
 use App\Models\User;
@@ -84,4 +85,21 @@ it('logs an error and saves nothing when EAC fails', function () {
 
     expect(Adjustment::count())->toBe(0)
         ->and(Parserlog::where('type', 'Fuel Adjustment Parse')->sole()->status)->toBe('error');
+});
+
+it('fails the run when EAC fails', function () {
+    fakeEac('', 500);
+
+    $this->artisan('app:import-eac-data')->assertFailed();
+});
+
+it('logs an error when the parser hits a PHP error', function () {
+    fakeEac();
+    $this->mock(EacAdjustmentParser::class)
+        ->shouldReceive('parse')
+        ->andThrow(new TypeError('boom'));
+
+    $this->artisan('app:import-eac-data')->assertFailed();
+
+    expect(Parserlog::where('status', 'error')->sole()->message)->toContain('boom');
 });

@@ -105,3 +105,40 @@ it('ignores other tables on the page', function () {
 
     expect(parseAt($html, '2026-12-09')['adjustments'])->toHaveCount(12);
 });
+
+it('throws when EAC adds a column to the rows', function () {
+    $html = str_replace('<td class="level">LOW</td>', '<td class="level">LOW</td><td>1,0000</td>', eacPage());
+
+    parseAt($html, '2026-12-09');
+})->throws(EacPageException::class);
+
+it('throws when the Monthly and Bimonthly columns swap', function () {
+    $html = preg_replace(
+        '/Monthly<br \/>\s*Consumers(.*?)Bimonthly<br \/>\s*Consumers/s',
+        'Bimonthly<br /> Consumers$1Monthly<br /> Consumers',
+        eacPage(),
+        1,
+    );
+
+    expect($html)->not->toBe(eacPage());
+
+    parseAt($html, '2026-12-09');
+})->throws(EacPageException::class);
+
+it('throws when a month has no LOW row', function () {
+    parseAt(str_replace('>LOW<', '>LV<', eacPage()), '2026-12-09');
+})->throws(EacPageException::class);
+
+it('reads a fuel price with a thousands separator', function (string $price) {
+    $html = str_replace('>983,33<', ">{$price}<", eacPage());
+    $december = collect(parseAt($html, '2026-12-09')['adjustments'])->firstWhere('start_date', '2026-12-01');
+
+    expect($december['weighted_average_fuel_price'])->toBe(1003.25);
+})->with(['dot' => '1.003,25', 'space' => "1\u{00A0}003,25"]);
+
+it('rejects a month with a cell that is not a number', function () {
+    $result = parseAt(str_replace('<td>2,6701</td>', '<td>–</td>', eacPage()), '2026-12-09');
+
+    expect($result['adjustments'])->toHaveCount(11)
+        ->and($result['rejected'][0])->toStartWith('2026-05');
+});
