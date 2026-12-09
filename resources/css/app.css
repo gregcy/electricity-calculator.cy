@@ -6,10 +6,27 @@
 
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
 
+/*
+  Dark mode follows the `dark` class on <html>, which the inline script in
+  calculator/page.blade.php sets before first paint: from the visitor's saved
+  choice, or from prefers-color-scheme when they have not chosen.
+*/
+@custom-variant dark (&:where(.dark, .dark *));
+
 @theme {
   --font-sans:
     Figtree, ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji',
     'Segoe UI Emoji', 'Segoe UI Symbol', 'Noto Color Emoji';
+
+  /* Dark theme: the island at night, lit by the grid. Hex, so Chart.js can read them too. */
+  --color-night-950: #0d2560;
+  --color-night-900: #0f1a2e;
+  --color-night-800: #16243d;
+  --color-night-700: #22324f;
+  --color-night-600: #34476b;
+  --color-night-300: #a9b6cc;
+  --color-night-100: #e3e9f4;
+  --color-night-link: #8cb4ff;
 }
 
 /*
@@ -28,8 +45,83 @@
   ::file-selector-button {
     border-color: var(--color-gray-200, currentcolor);
   }
+
+  .dark *,
+  .dark ::after,
+  .dark ::before {
+    border-color: var(--color-night-600, currentcolor);
+  }
 }
 
 .introjs-tooltip {
     min-width: 300px;
+}
+
+html.dark {
+    color-scheme: dark;
+}
+
+.dark .introjs-tooltip {
+    background-color: var(--color-night-800);
+    color: var(--color-night-100);
+    box-shadow: 0 3px 30px rgb(0 0 0 / 0.6);
+}
+
+.dark .introjs-tooltipbuttons {
+    border-top-color: var(--color-night-600);
+}
+
+.dark .introjs-button,
+.dark .introjs-disabled,
+.dark .introjs-disabled:hover,
+.dark .introjs-disabled:focus {
+    background-color: var(--color-night-700);
+    border-color: var(--color-night-600);
+    color: var(--color-night-100);
+    text-shadow: none;
+}
+
+.dark .introjs-button:hover,
+.dark .introjs-button:focus,
+.dark .introjs-button:active {
+    background-color: var(--color-night-600);
+    color: #fff;
+}
+
+.dark .introjs-disabled {
+    opacity: 0.5;
+}
+
+.dark .introjs-skipbutton {
+    color: var(--color-night-300);
+}
+
+.dark .introjs-bullets ul li a {
+    background: var(--color-night-600);
+}
+
+.dark .introjs-bullets ul li a.active {
+    background: var(--color-night-300);
+}
+
+.dark .introjs-arrow.top,
+.dark .introjs-arrow.top-right,
+.dark .introjs-arrow.top-middle {
+    border-bottom-color: var(--color-night-800);
+}
+
+.dark .introjs-arrow.bottom,
+.dark .introjs-arrow.bottom-right,
+.dark .introjs-arrow.bottom-middle {
+    border-top-color: var(--color-night-800);
+}
+
+.dark .introjs-arrow.left,
+.dark .introjs-arrow.left-bottom {
+    border-right-color: var(--color-night-800);
+}
+
+.dark .introjs-arrow.right,
+.dark .introjs-arrow.right-bottom {
+    border-left-color: var(--color-night-800);
 }

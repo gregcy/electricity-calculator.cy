@@ -1,4 +1,4 @@
-<div class="w-full bg-white p-6">
+<div class="w-full bg-white dark:bg-night-900 p-6">
     <h2 class="text-xl font-bold py-4">{{ __('Your Electricity Cost') }}</h2>
     <div class="flex flex-wrap pb-6">
         <div class="w-full md:w-auto pr-4"><span class="font-bold">{{ __('Tariff') }}:</span><span class="font-normal pl-1">{{ $values['tariff'] }}</span></div>
@@ -25,7 +25,7 @@
         <div class="w-full md:w-auto pr-4"><span class="font-bold">{{ __('Your cost per kWh') }}:</span><span class="font-normal pl-1">€{{ number_format($costPerKwh, 2) }}</span></div>
     </div>
 </div>
-<div class="flex flex-wrap bg-white p-6">
+<div class="flex flex-wrap bg-white dark:bg-night-900 p-6">
     <div class="w-full lg:w-96 mr-0 lg:mr-12 inline-flex items-center justify-center">
         <canvas id="myChart"></canvas>
     </div>
@@ -57,12 +57,13 @@
             <tr><td colspan="3"></td></tr>
             @foreach ($sources as $key => $value)
                 <tr>
-                    <td colspan="3" class="text-sm">{{ $key}}.<a class="text-blue-600" href="{{ __($value['link']) }}" target="_blank"> {{ __($value['description']) }}</a></td>
+                    <td colspan="3" class="text-sm">{{ $key}}.<a class="text-blue-600 dark:text-night-link" href="{{ __($value['link']) }}" target="_blank"> {{ __($value['description']) }}</a></td>
                 </tr>
             @endforeach
         </table>
     </div>
     <script type="module">
+        const chartBorderColor = (dark) => dark ? '#0f1a2e' : '#ffffff';
         const total = {{ trim($cost['total']->value, "€") }};
         const data = {
             labels: [
@@ -88,7 +89,8 @@
                         @endif
                     @endforeach
                 ],
-                borderWidth: 1
+                borderWidth: 1,
+                borderColor: chartBorderColor(document.documentElement.classList.contains('dark'))
             }],
         };
         const doughnutLabel = {
@@ -139,6 +141,10 @@
             document.getElementById('myChart'),
             config
         );
+        document.addEventListener('themechange', (event) => {
+            myChart.data.datasets[0].borderColor = chartBorderColor(event.detail.dark);
+            myChart.update('none');
+        });
         function decodeHtmlEntities(html) {
             var doc = new DOMParser().parseFromString(html, "text/html");
             return doc.documentElement.textContent;

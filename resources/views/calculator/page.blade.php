@@ -3,7 +3,7 @@
 @endphp
 
 <!DOCTYPE html>
-<html class="bg-white h-screen flex flex-col" lang="{{ str_replace('_', '-', $currentLocale ) }}">
+<html class="bg-white dark:bg-night-900 h-screen flex flex-col" lang="{{ str_replace('_', '-', $currentLocale ) }}">
     <head>
         <meta charset="utf-8">
         <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -18,6 +18,19 @@
         <meta name="theme-color" content="#1d4ed8">
 
         <title>{{ __('Cyprus Electricity Calculator') }}</title>
+
+        <!-- Theme: applied before first paint; resources/js/theme.js keeps it in step afterwards -->
+        <script>
+            (function () {
+                var choice = null;
+                try { choice = localStorage.getItem('theme'); } catch (e) {}
+                var dark = choice === 'dark' || (choice !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
+                if (dark) {
+                    document.documentElement.classList.add('dark');
+                    document.querySelector('meta[name="theme-color"]').setAttribute('content', '#0d2560');
+                }
+            })();
+        </script>
 
 
         <!-- Fonts -->
@@ -85,18 +98,15 @@
             })();
         </script>
     </head>
-    <body class="font-sans antialiased h-screen w-full flex flex-col">
-        <div class="bg-blue-700 w-full">
+    <body class="font-sans antialiased h-screen w-full flex flex-col dark:text-night-100">
+        <div class="bg-blue-700 dark:bg-night-950 w-full">
             <div class="max-w-6xl m-auto p-5">
-                <div class="w-full justify-between flex">
-                    <span><a href="/api" class="text-white items-center px-4 py-2 bg-green-700 font-bold ounded-md shadow-md">{{ __('Try the API') }}</a></span>
-                    @if ($currentLocale == 'el')
-                    <span class="ml-auto"><a href="/en/" class="text-white "><img class="h-5 ml-[5px]" src="/images/gb.png" width="40" height="20" alt="English flag">{{ __('English') }}</a></span>
-                    <span class="ml-5 underline decoration-4 underline-offset-8 text-white font-black"><img class="h-5 ml-4" src="/images/gr.png" width="30" height="20" alt="Greek flag">{{ __('Greek') }}</span>
-                    @else
-                    <span class="ml-auto underline decoration-4 underline-offset-8 text-white font-black"><img class="h-5 ml-[5px]" src="/images/gb.png" width="40" height="20" alt="English flag">{{ __('English') }}</span>
-                    <span class="ml-5"><a href="/el/" class="text-white"><img class="h-5 ml-1.5" src="/images/gr.png" width="30" height="20" alt="Greek flag">{{ __('Greek') }}</a></span>
-                    @endif
+                <div class="w-full flex flex-wrap items-center gap-x-5 gap-y-3">
+                    <span class="shrink-0 whitespace-nowrap"><a href="/api" class="text-white items-center px-4 py-2 bg-green-700 font-bold rounded-md shadow-md">{{ __('Try the API') }}</a></span>
+                    <div class="ml-auto flex items-center gap-3">
+                        <x-language-switcher />
+                        <x-theme-switcher />
+                    </div>
                 </div>
                 <h1 class="text-4xl font-bold text-white w-full text-center p-8">{{ __('Cyprus Electricity Calculator') }}</h1>
                 <div class="text-white text-xl w-full">
@@ -111,7 +121,7 @@
                 </div>
             </div>
         </div>
-        <div class="bg-gray-100 w-full">
+        <div class="bg-gray-100 dark:bg-night-800 w-full">
             <div class="max-w-6xl m-auto">
                 @isset($cost)
                     @include('calculator.calculator', ['cost' => $cost])
@@ -121,26 +131,26 @@
             </div>
         </div>
         @isset($cost)
-        <div class="bg-white w-full">
+        <div class="bg-white dark:bg-night-900 w-full">
             <div class="max-w-6xl m-auto">
                 @include('calculator.cost', ['cost' => $cost])
             </div>
         </div>
         @endisset
         @isset($cost)
-        <footer class="bg-gray-100 w-full">
+        <footer class="bg-gray-100 dark:bg-night-800 w-full">
         @else
-        <footer class="bg-white-100 w-full">
+        <footer class="bg-white-100 dark:bg-night-900 w-full">
         @endisset
             <div class="max-w-6xl mx-auto mt-auto p-5 w-full flex flex-col md:flex-row">
                 <div>
-                    <div class="text-sm">{{ __('Source Code') }}: <a href="https://github.com/gregcy/electricity-calculator.cy" target="_blank" class="underline text-blue-700">https://github.com/gregcy/electricity-calculator.cy</a></div>
-                    <div class="text-sm">{{ __('License') }}: <a href="https://opensource.org/licenses/MIT" target="_blank" class="underline text-blue-700">{{ __('MIT') }}</a></div>
-                    <div class="text-sm">{{ __('Calculator Icon') }}: Boca Tutor, <a target="_blank" class="underline text-blue-700" href="https://commons.wikimedia.org/wiki/File:Calculator_icon.svg">Calculator icon</a>, <a target="_blank" class="underline text-blue-700" href="https://creativecommons.org/licenses/by-sa/3.0/legalcode" rel="license">CC BY-SA 3.0</a> </div>
+                    <div class="text-sm">{{ __('Source Code') }}: <a href="https://github.com/gregcy/electricity-calculator.cy" target="_blank" class="underline text-blue-700 dark:text-night-link">https://github.com/gregcy/electricity-calculator.cy</a></div>
+                    <div class="text-sm">{{ __('License') }}: <a href="https://opensource.org/licenses/MIT" target="_blank" class="underline text-blue-700 dark:text-night-link">{{ __('MIT') }}</a></div>
+                    <div class="text-sm">{{ __('Calculator Icon') }}: Boca Tutor, <a target="_blank" class="underline text-blue-700 dark:text-night-link" href="https://commons.wikimedia.org/wiki/File:Calculator_icon.svg">Calculator icon</a>, <a target="_blank" class="underline text-blue-700 dark:text-night-link" href="https://creativecommons.org/licenses/by-sa/3.0/legalcode" rel="license">CC BY-SA 3.0</a> </div>
                 </div>
                 <div class="ml-0 md:ml-auto">
                     <div class="text-sm">{{ __('This site only uses first-party & strictly necessary cookies') }}</div>
-                    <div class="text-sm text-right"><a href="https://greg.cy/form/contact" target="_blank" class="underline text-blue-700">{{ __('Contact') }}</a></div>
+                    <div class="text-sm text-right"><a href="https://greg.cy/form/contact" target="_blank" class="underline text-blue-700 dark:text-night-link">{{ __('Contact') }}</a></div>
                 </div>
             </div>
         </footer>

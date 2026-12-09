@@ -52,12 +52,10 @@
     "EAC - Public Service Obligations": "ΑΗΚ - Υποχρεώσεις Δημόσιας Ωφελείας",
     "https://www.eac.com.cy/EN/regulatedactivities/supply/tariffs/Pages/Public-Service-Obligations.aspx": "https://www.eac.com.cy/EL/regulatedactivities/supply/tariffs/Pages/Public-Service-Obligations.aspx",
     "Report of the Parliamentary Energy Committee (In Greek)": "Έκθεση της Κοινοβουλευτικής Επιτροπής Ενέργειας",
-    "English": "Αγγλικά",
-    "Greek": "Ελληνικά",
     "The tariff is in the top left corner of your bill": "Η διατίμηση είναι στην πάνω αριστερή γωνία του λογαριασμού",
     "Select the month your bill was issued. This is the second date of the period": "Επιλέξτε το μήνα που εκδόθηκε ο λογαριασμός σας. Είναι η δεύτερη ημερομηνία της περιόδου",
     "Consumption is on the left hand side of the bill under the Meter Readings (kWh) heading.  If you have solar panels you should input the third number on the IMP line. Without Solar Panels you should input the Total Consumption": "Η κατανάλωση είναι στην αριστερή μεριά του λογαριασμού κάτω από την επικεφαλίδα Ενδείξεις Μετρητή (kWh). Εάν έχετε ηλιακούς συλλέκτες, πρέπει να εισαγάγετε το τρίτο αριθμό στη γραμμή ΕΙΣ. Χωρίς ηλιακούς συλλέκτες, πρέπει να εισαγάγετε την Συνολική Κατανάλωση",
-    "Your total returned power is the sum of credit units brought forward and the third number on the EXP line" : "Η Επιστρεφόμενη Ηλιακή Ενέργεια είναι το άθροισμα των Πιστωτικών Μονάδων από μεταφορά και του τρίτου αριθμού στη γραμμή ΕΞ",
+    "Your total returned power is the sum of credit units brought forward and the third number on the EXP line": "Η Επιστρεφόμενη Ηλιακή Ενέργεια είναι το άθροισμα των Πιστωτικών Μονάδων από μεταφορά και του τρίτου αριθμού στη γραμμή ΕΞ",
     "Select to include the fixed costs charged by EAC in the calculation": "Επιλέξτε για να συμπεριλάβετε τα παγία κόστη που χρεώνει η ΑΗΚ στον υπολογισμό",
     "/images/EAC-Tariff-en.png": "/images/EAC-Tariff-el.png",
     "/images/EAC-Period-en.png": "/images/EAC-Period-el.png",
@@ -74,5 +72,10 @@
     "Contact": "Επικοινωνία",
     "Your cost per kWh": "Το κόστος σας ανά kWh",
     "EAC - Tariffs from 1st August 2025": "ΑΗΚ - Διατιμήσεις από 1η Αυγούστου 2025",
-    "https://www.eac.com.cy/EN/RegulatedActivities/Supply/tariffs/Documents/Domestic%20Tariffs_14-7-25.pdf": "https://www.eac.com.cy/EL/RegulatedActivities/Supply/tariffs/Documents/%ce%94%ce%b9%ce%b1%cf%84%ce%af%ce%bc%ce%b7%cf%83%ce%b7%20%ce%9f%ce%b9%ce%ba%ce%b9%ce%b1%ce%ba%ce%ae_14-7-25.pdf"
+    "https://www.eac.com.cy/EN/RegulatedActivities/Supply/tariffs/Documents/Domestic%20Tariffs_14-7-25.pdf": "https://www.eac.com.cy/EL/RegulatedActivities/Supply/tariffs/Documents/%ce%94%ce%b9%ce%b1%cf%84%ce%af%ce%bc%ce%b7%cf%83%ce%b7%20%ce%9f%ce%b9%ce%ba%ce%b9%ce%b1%ce%ba%ce%ae_14-7-25.pdf",
+    "Theme": "Θέμα",
+    "Automatic theme (follows your device)": "Αυτόματο θέμα (όπως η συσκευή σας)",
+    "Light theme": "Φωτεινό θέμα",
+    "Dark theme": "Σκοτεινό θέμα",
+    "Language": "Γλώσσα"
 }
