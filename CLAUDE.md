@@ -28,7 +28,7 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 ## Public API
 
 - `GET /api/getCurrentRate?tariffCode=01|02|08&creditUnits=0|1`, routed in `routes/api.php`.
-- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php` and `formatCostsAPI`. `public/api/index.php` is a pre-built Redoc page of it, served directly by the web server at `/api`: rebuild it when `api.yaml` changes, with `vendor/bin/sail npx --yes @redocly/cli build-docs api.yaml --output public/api/index.php`.
+- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php` and `formatCostsAPI`. `public/api/index.php` is a pre-built Redoc page of it, served directly by the web server at `/api`: `npm run build` rebuilds it from `api.yaml` (the `build:api-docs` script, `@redocly/cli`), so the deploy hook keeps live in step. It stays committed so `/api` works without a Node build: run `vendor/bin/sail npm run build:api-docs` and commit it when `api.yaml` changes.
 
 ## Local development
 
