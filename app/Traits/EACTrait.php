@@ -6,10 +6,10 @@ use App\Classes\EacCosts;
 use App\Models\Adjustment;
 use App\Models\Cost;
 use App\Models\Tariff;
-use Illuminate\Support\Facades\App;
-use DateTime;
 use DateInterval;
 use DatePeriod;
+use DateTime;
+use Illuminate\Support\Facades\App;
 use IntlDateFormatter;
 use stdClass;
 
@@ -23,9 +23,9 @@ trait EACTrait
      *
      * @param  float  $consumption  Consumption in kWh
      * @param  float  $creditUnits  Credit Units
-     * @param  bool  $includeFixed Include Fixed Charges
+     * @param  bool  $includeFixed  Include Fixed Charges
      * @param  DateTime  $periodStart  Period Start date
-     * @param  DateTime  $periodEnd    Period End date
+     * @param  DateTime  $periodEnd  Period End date
      */
     public function calculateEACCost01(
         float $consumption,
@@ -38,7 +38,7 @@ trait EACTrait
         $lowCostConsumption = 0;
         $highCostConsumption = 0;
         $sourcesSuperscript = 1;
-        $costs = new EacCosts();
+        $costs = new EacCosts;
 
         if ($consumption >= $creditUnits) {
             $lowCostConsumption = $creditUnits;
@@ -160,10 +160,10 @@ trait EACTrait
      * Returns the Electricity cost over a period for tariff code 02
      *
      * @param  float  $consumptionNormal  Normal cost consumption in kWh
-     * @param  float  $consumptionReduced Rediced cost consumpation in kWh
-     * @param  bool  $includeFixed       Include Fixed Charges
-     * @param  DateTime  $periodStart        Period Start date
-     * @param  DateTime  $periodEnd          Period End date
+     * @param  float  $consumptionReduced  Rediced cost consumpation in kWh
+     * @param  bool  $includeFixed  Include Fixed Charges
+     * @param  DateTime  $periodStart  Period Start date
+     * @param  DateTime  $periodEnd  Period End date
      */
     public function calculateEACCost02(
         float $consumptionNormal,
@@ -173,7 +173,7 @@ trait EACTrait
         DateTime $periodEnd
     ): EacCosts {
 
-        $costs = new EacCosts();
+        $costs = new EacCosts;
         $sourcesSuperscript = 1;
         // Basic Traiff costs
         $tariff = $this->getTariff('02', $periodStart, $periodEnd);
@@ -236,7 +236,7 @@ trait EACTrait
         }
         $sourcesSuperscript++;
 
-        //Fuel Adjustment costs
+        // Fuel Adjustment costs
         if ($consumptionNormal > 0 || $consumptionReduced > 0) {
             $adjustment = $this->getAdjustment($periodStart, $periodEnd);
             if ($adjustment->revised_fuel_adjustment_price > 0) {
@@ -257,7 +257,7 @@ trait EACTrait
             $sourcesSuperscript++;
         }
 
-        //Public Service Obligation costs
+        // Public Service Obligation costs
         $publicServiceObligation = $this->getPublicServiceObligation(
             $periodStart,
             $periodEnd
@@ -299,9 +299,9 @@ trait EACTrait
      *
      * @param  float  $consumption  Normal cost consumption in kWh
      * @param  float  $creditUnits  Rediced cost consumpation in kWh
-     * @param  bool  $includeFixed Include Fixed Charges
+     * @param  bool  $includeFixed  Include Fixed Charges
      * @param  DateTime  $periodStart  Period Start date
-     * @param  DateTime  $periodEnd    Period End date
+     * @param  DateTime  $periodEnd  Period End date
      * @return array
      */
     public function calculateEACCost08(
@@ -312,7 +312,7 @@ trait EACTrait
         DateTime $periodEnd
     ): EacCosts {
 
-        $costs = new EacCosts();
+        $costs = new EacCosts;
         $sourcesSuperscript = 1;
 
         // Basic Tariff costs
@@ -400,9 +400,9 @@ trait EACTrait
     /**
      * Returns the tariffs for a given tariff code and period
      *
-     * @param  string  $tariff      Tariff code
-     * @param  DateTime  $periodStart Period End date
-     * @param  DateTime  $periodEnd   Period End date
+     * @param  string  $tariff  Tariff code
+     * @param  DateTime  $periodStart  Period End date
+     * @param  DateTime  $periodEnd  Period End date
      */
     public function getTariff(
         string $tariff,
@@ -425,8 +425,8 @@ trait EACTrait
     /**
      * Returns the fuel adjustment for a given period
      *
-     * @param  DateTime  $periodStart Period Start date
-     * @param  DateTime  $periodEnd   Period End date
+     * @param  DateTime  $periodStart  Period Start date
+     * @param  DateTime  $periodEnd  Period End date
      */
     public function getAdjustment(
         DateTime $periodStart,
@@ -440,8 +440,8 @@ trait EACTrait
     /**
      * Returns the vat rate for a given period
      *
-     * @param  DateTime  $periodStart Period Start date
-     * @param  DateTime  $periodEnd   Period End date
+     * @param  DateTime  $periodStart  Period Start date
+     * @param  DateTime  $periodEnd  Period End date
      * @param  string  $tariffCode  Tariff Code
      */
     public function getVatRate(
@@ -469,8 +469,8 @@ trait EACTrait
     /**
      * Returns the Public Service Obligation for a given period
      *
-     * @param  DateTime  $periodStart Period Start date
-     * @param  DateTime  $periodEnd   Period End date
+     * @param  DateTime  $periodStart  Period Start date
+     * @param  DateTime  $periodEnd  Period End date
      */
     public function getPublicServiceObligation(
         DateTime $periodStart,
@@ -492,8 +492,8 @@ trait EACTrait
     /**
      * Returns the RES & ES Fund for a given period
      *
-     * @param  DateTime  $periodStart Period Start date
-     * @param  DateTime  $periodEnd   Period End date
+     * @param  DateTime  $periodStart  Period Start date
+     * @param  DateTime  $periodEnd  Period End date
      */
     public function getResEsFund(
         DateTime $periodStart,
@@ -515,13 +515,13 @@ trait EACTrait
     /**
      * Returns Electricity cost in an array for Calculator page
      *
-     * @param  EacCosts  $costs - Costs object
+     * @param  EacCosts  $costs  - Costs object
      */
     public function formatCostsCalculator(EacCosts $costs): array
     {
         $formattedCosts = [];
         if ($costs->electricityGeneration > 0) {
-            $formattedCosts['electricityGeneration'] = new stdClass();
+            $formattedCosts['electricityGeneration'] = new stdClass;
             $formattedCosts['electricityGeneration']->value
                 = $costs->electricityGeneration;
             $formattedCosts['electricityGeneration']->description
@@ -531,7 +531,7 @@ trait EACTrait
                 = $costs->getSource('electricityGeneration');
         }
         if ($costs->networkUsage > 0) {
-            $formattedCosts['networkUsage'] = new stdClass();
+            $formattedCosts['networkUsage'] = new stdClass;
             $formattedCosts['networkUsage']->value = $costs->networkUsage;
             $formattedCosts['networkUsage']->description = __('Network Usage');
             $formattedCosts['networkUsage']->color = '#ff6384';
@@ -539,7 +539,7 @@ trait EACTrait
                 = $costs->getSource('networkUsage');
         }
         if ($costs->ancillaryServices > 0) {
-            $formattedCosts['ancillaryServices'] = new stdClass();
+            $formattedCosts['ancillaryServices'] = new stdClass;
             $formattedCosts['ancillaryServices']->value =
                 $costs->ancillaryServices;
             $formattedCosts['ancillaryServices']->description
@@ -549,7 +549,7 @@ trait EACTrait
                 = $costs->getSource('ancillaryServices');
         }
         if ($costs->meterReading > 0) {
-            $formattedCosts['meterReading'] = new stdClass();
+            $formattedCosts['meterReading'] = new stdClass;
             $formattedCosts['meterReading']->value = $costs->meterReading;
             $formattedCosts['meterReading']->description = __('Meter Reading');
             $formattedCosts['meterReading']->color = '#ffe29d';
@@ -557,7 +557,7 @@ trait EACTrait
                 = $costs->getSource('meterReading');
         }
         if ($costs->electricitySupply > 0) {
-            $formattedCosts['electricitySupply'] = new stdClass();
+            $formattedCosts['electricitySupply'] = new stdClass;
             $formattedCosts['electricitySupply']->value =
                 $costs->electricitySupply;
             $formattedCosts['electricitySupply']->description
@@ -567,7 +567,7 @@ trait EACTrait
                 = $costs->getSource('electricitySupply');
         }
         if ($costs->fuelAdjustment > 0) {
-            $formattedCosts['fuelAdjustment'] = new stdClass();
+            $formattedCosts['fuelAdjustment'] = new stdClass;
             $formattedCosts['fuelAdjustment']->value = $costs->fuelAdjustment;
             $formattedCosts['fuelAdjustment']->description =
                 __('Fuel Adjustment');
@@ -576,7 +576,7 @@ trait EACTrait
                 = $costs->getSource('fuelAdjustment');
         }
         if ($costs->publicServiceObligation > 0) {
-            $formattedCosts['publicServiceObligation'] = new stdClass();
+            $formattedCosts['publicServiceObligation'] = new stdClass;
             $formattedCosts['publicServiceObligation']->value
                 = $costs->publicServiceObligation;
             $formattedCosts['publicServiceObligation']->description
@@ -586,7 +586,7 @@ trait EACTrait
                 = $costs->getSource('publicServiceObligation');
         }
         if ($costs->resEsFund > 0) {
-            $formattedCosts['resEsFund'] = new stdClass();
+            $formattedCosts['resEsFund'] = new stdClass;
             $formattedCosts['resEsFund']->value = $costs->resEsFund;
             $formattedCosts['resEsFund']->description = __('RES and ES Fund');
             $formattedCosts['resEsFund']->color = '#63ffde';
@@ -594,14 +594,14 @@ trait EACTrait
                 $costs->getSource('resEsFund');
         }
         if ($costs->calculateVat() > 0) {
-            $formattedCosts['vat'] = new stdClass();
+            $formattedCosts['vat'] = new stdClass;
             $formattedCosts['vat']->value = $costs->calculateVat();
             $formattedCosts['vat']->description
                 = __('VAT').' ('.$costs->vatRate * 100 .' %)';
             $formattedCosts['vat']->color = '#ffcd56';
         }
 
-        $formattedCosts['total'] = new stdClass();
+        $formattedCosts['total'] = new stdClass;
         $formattedCosts['total']->value = $costs->calculateTotal();
         $formattedCosts['total']->description = __('Total');
         $formattedCosts['total']->color = 'transparent';
@@ -612,7 +612,7 @@ trait EACTrait
     /**
      * Returns Electricity cost in an array for API
      *
-     * @param  EacCosts  $costs - Costs object
+     * @param  EacCosts  $costs  - Costs object
      */
     public function formatCostsAPI(EacCosts $costs): array
     {
@@ -661,7 +661,7 @@ trait EACTrait
         $tariffs = Tariff::select('start_date', 'end_date')->get();
         $adjustments = Adjustment::select('start_date', 'end_date')->get();
         $costs = Cost::select('start_date', 'end_date')->get();
-       
+
         $tariffPeriods = [];
         foreach ($tariffs as $tariff) {
             $period = $this->getMonthsBetweenDates(
@@ -695,13 +695,18 @@ trait EACTrait
         $periods = array_intersect($tariffPeriods, $adjustmentPeriods, $costPeriods);
         asort($periods);
         $periods = $this->localizeDates($periods);
-        
+
         return $periods;
     }
 
-    function getCurrentValidPeriod(): string
+    /**
+     * The latest month that has a tariff, an adjustment and every cost,
+     * or null when there is none yet.
+     */
+    public function getCurrentValidPeriod(): ?string
     {
         $periods = $this->getValidPeriods();
+
         return array_key_last($periods);
     }
 
@@ -712,24 +717,25 @@ trait EACTrait
      * @param  string|null  $end_date  The end date
      * @return array The months between the two dates
      */
-    public function getMonthsBetweenDates(string $start_date, string|null $end_date): array 
+    public function getMonthsBetweenDates(string $start_date, ?string $end_date): array
     {
         if ($end_date == null) {
             $end_date = date_format(date_create('now'), 'Y-m-d');
         }
         $start = new DateTime($start_date);
         $end = new DateTime($end_date);
-    
+
         // Modify the end date to include the end month
         $end->modify('first day of next month');
-    
+
         $interval = new DateInterval('P1M');
         $period = new DatePeriod($start, $interval, $end);
-    
+
         $months = [];
         foreach ($period as $date) {
             $months[] = $date->format('Y-m');
         }
+
         return $months;
     }
 
@@ -739,7 +745,8 @@ trait EACTrait
      * @param  array  $dates  The dates to localize
      * @return array The localized dates
      */
-    function localizeDates(array $dates): array {
+    public function localizeDates(array $dates): array
+    {
         // Define custom month names for Greek locale
         $customMonths = [
             'el' => [
@@ -757,23 +764,23 @@ trait EACTrait
                 '12' => 'Δεκέμβριος',
             ],
         ];
-    
+
         $result = [];
-    
+
         // Get the current locale in Laravel
         $locale = App::getLocale();
-    
+
         foreach ($dates as $date) {
             // Convert to DateTime object
             $dateTime = DateTime::createFromFormat('Y-m', $date);
-    
+
             // Ensure DateTime object is valid
             if ($dateTime) {
                 if (isset($customMonths[$locale])) {
                     // Use custom month names for the locale
                     $year = $dateTime->format('Y');
                     $month = $dateTime->format('m');
-                    $formattedDate = $customMonths[$locale][$month] . ' ' . $year;
+                    $formattedDate = $customMonths[$locale][$month].' '.$year;
                 } else {
                     // Use IntlDateFormatter for other locales
                     $formatter = new IntlDateFormatter(
@@ -786,12 +793,12 @@ trait EACTrait
                     );
                     $formattedDate = $formatter->format($dateTime);
                 }
-    
+
                 // Add to result array
                 $result[$date] = $formattedDate;
             }
         }
-    
+
         return $result;
     }
 }

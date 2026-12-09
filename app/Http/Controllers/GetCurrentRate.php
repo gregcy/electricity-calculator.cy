@@ -2,11 +2,11 @@
 
 namespace App\Http\Controllers;
 
-use Illuminate\Validation\ValidationException;
 use App\Classes\EacCosts;
 use App\Traits\EACTrait;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 
 /**
  * EAC Get Curremt Rate Controller
@@ -21,7 +21,7 @@ class GetCurrentRate extends Controller
      */
     public function index(Request $request)
     {
-        $cost = new EacCosts();
+        $cost = new EacCosts;
         $json = '';
 
         try {
@@ -39,6 +39,10 @@ class GetCurrentRate extends Controller
         $creditUnits = request('creditUnits', 0);
 
         $latestDataDate = $this->getCurrentValidPeriod();
+
+        if ($latestDataDate === null) {
+            return response()->json(['error' => 'No tariff data is available yet.'], 503);
+        }
 
         if ($tariffCode == '01') {
             if (! $creditUnits) {

@@ -33,7 +33,7 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 ## Local development
 
 - Use Sail (`compose.yaml`). If other Sail projects hold the default ports, override them for the session: `FORWARD_DB_PORT=33062 FORWARD_REDIS_PORT=63792 APP_PORT=8082 VITE_PORT=5182 vendor/bin/sail up -d`.
-- A fresh database has no tariffs or costs. Add them in the admin before running the import. `/api/getCurrentRate` currently returns a 500 until there is data.
+- A fresh database has no tariffs or costs. Add them in the admin before running the import. Until there is data, `/api/getCurrentRate` answers 503 with `{"error": "No tariff data is available yet."}`.
 
 ## Deployment
 
