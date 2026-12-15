@@ -99,7 +99,7 @@
         </script>
     </head>
     <body class="font-sans antialiased h-screen w-full flex flex-col dark:text-night-100">
-        <div class="bg-blue-700 dark:bg-night-950 w-full">
+        <header class="bg-blue-700 dark:bg-night-950 w-full">
             <div class="max-w-6xl m-auto p-5">
                 <div class="w-full flex flex-wrap items-center gap-x-5 gap-y-3">
                     <span class="shrink-0 whitespace-nowrap"><a href="/api" class="text-white items-center px-4 py-2 bg-green-700 font-bold rounded-md shadow-md">{{ __('Try the API') }}</a></span>
@@ -117,10 +117,11 @@
                 </div>
                 <div class="text-sm w-full text-white flex justify-between items-center">
                     <p class="align-self-center"> <a href="{{__('https://www.eac.com.cy/EN/Pages/default.aspx') }}" target="_blank" class="underline">{{ __('Click here to go to the EAC website.') }}</a></p>
-                    <img height="65" width="78" src="{{asset('/images/calculator.webp')}}" alt="Calculator">
+                    <img height="65" width="78" src="{{asset('/images/calculator.webp')}}" alt="">
                 </div>
             </div>
-        </div>
+        </header>
+        <main class="w-full">
         <div class="bg-gray-100 dark:bg-night-800 w-full">
             <div class="max-w-6xl m-auto">
                 @isset($cost)
@@ -137,6 +138,7 @@
             </div>
         </div>
         @endisset
+        </main>
         @isset($cost)
         <footer class="bg-gray-100 dark:bg-night-800 w-full">
         @else

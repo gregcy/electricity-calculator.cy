@@ -1,5 +1,5 @@
 <div class="w-full bg-white dark:bg-night-900 p-6">
-    <h2 class="text-xl font-bold py-4">{{ __('Your Electricity Cost') }}</h2>
+    <h2 id="results" tabindex="-1" class="text-xl font-bold py-4 focus:outline-none">{{ __('Your Electricity Cost') }}</h2>
     <div class="flex flex-wrap pb-6">
         <div class="w-full md:w-auto pr-4"><span class="font-bold">{{ __('Tariff') }}:</span><span class="font-normal pl-1">{{ $values['tariff'] }}</span></div>
         @if($values['tariff'] === '01' || $values['tariff'] === '08')
@@ -27,26 +27,28 @@
 </div>
 <div class="flex flex-wrap bg-white dark:bg-night-900 p-6">
     <div class="w-full lg:w-96 mr-0 lg:mr-12 inline-flex items-center justify-center">
-        <canvas id="myChart"></canvas>
+        <canvas id="myChart" aria-hidden="true"></canvas>
     </div>
     <div class="w-full lg:w-96 ml-0 lg:ml-16 mt-8 inline-flex items-center justify-center">
+        <div>
         <table id="costBreakdown">
+            <caption class="sr-only">{{ __('Cost breakdown') }}</caption>
             @foreach($cost as $key => $value)
                 <tr>
                     <td class="px-2">
-                        <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg">
+                        <svg width="20" height="20" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
                             <rect width="100%" height="100%" fill="{{ $value->color }}" />
                         </svg>
                     </td>
                     @if($key != 'total')
-                        <td class="px-2">{{ __($value->description) }}
+                        <th scope="row" class="px-2 font-normal text-left">{{ __($value->description) }}
                     @else
-                    <td class="px-2 font-bold">{{ __($value->description) }}:
+                    <th scope="row" class="px-2 font-bold text-left">{{ __($value->description) }}:
                     @endif
                     @if(isset($value->source))
                         <sup class="pl-2">{{ $value->source['superscript'] }}</sup>
                     @endif
-                    </td>
+                    </th>
                     @if($key != 'total')
                     <td class="px-2 font-mono text-right text-sm">{{ $value->value }}</td>
                     @else
@@ -54,13 +56,13 @@
                     @endif
                 </tr>
             @endforeach
-            <tr><td colspan="3"></td></tr>
-            @foreach ($sources as $key => $value)
-                <tr>
-                    <td colspan="3" class="text-sm">{{ $key}}.<a class="text-blue-600 dark:text-night-link" href="{{ __($value['link']) }}" target="_blank"> {{ __($value['description']) }}</a></td>
-                </tr>
-            @endforeach
         </table>
+        <ol class="mt-2 text-sm" aria-label="{{ __('Sources') }}">
+            @foreach ($sources as $key => $value)
+                <li value="{{ $key }}">{{ $key }}. <a class="text-blue-600 dark:text-night-link" href="{{ __($value['link']) }}" target="_blank">{{ __($value['description']) }}</a></li>
+            @endforeach
+        </ol>
+        </div>
     </div>
     <script type="module">
         const chartBorderColor = (dark) => dark ? '#0f1a2e' : '#ffffff';
@@ -102,7 +104,7 @@
                 const xCoor = chart.getDatasetMeta(0).data[0].x;
                 const yCoor = chart.getDatasetMeta(0).data[0].y;
                 ctx.font = 'bold 25px sans-serif';
-                ctx.fillStyle = 'rgba(54,162,235,1)';
+                ctx.fillStyle = document.documentElement.classList.contains('dark') ? '#36a2eb' : '#1a73c0';
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
                 let graphTotal = new Intl.NumberFormat('en-US', { style: 'currency', currency: 'EUR' }).format(total);

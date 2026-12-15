@@ -2,8 +2,8 @@
 
 namespace App\Http\Controllers;
 
+use App\Http\Requests\CalculateCostRequest;
 use App\Traits\EACTrait;
-use Illuminate\Http\Request;
 use Illuminate\View\View;
 use NumberFormatter;
 
@@ -21,28 +21,13 @@ class CalculatorController extends Controller
     public function index(): View
     {
         return view('calculator.page', [
-            'periods' => $this->getValidPeriods()
+            'periods' => $this->getValidPeriods(),
         ]);
     }
 
-    public function calculate(Request $request): View
+    public function calculate(CalculateCostRequest $request): View
     {
-        $validated = $request->validate(
-            [
-                /*
-                 *'01' => 'Single Rate Domestic Use',
-                 *'02' => 'Two Rate Domestic Use',
-                 *'08' => 'Special Tariff for Vulnerable Customers
-                */
-                'tariff' => 'required|in:01,02,08',
-                'consumption' => 'nullable|numeric|gte:0',
-                'credit-amount' => 'nullable|numeric|gte:0',
-                'consumption-standard' => 'nullable|numeric|gte:0',
-                'consumption-economy' => 'nullable|numeric|gte:0',
-                'period' => 'required|date_format:Y-m',
-                'include-fixed' => 'nullable|boolean',
-            ]
-        );
+        $validated = $request->validated();
 
         $values = [
             'tariff' => $validated['tariff'],
@@ -115,7 +100,7 @@ class CalculatorController extends Controller
                 'values' => $values,
                 'vat_rate' => $vat_rate,
                 'sources' => $sources,
-                'periods' => $this->getValidPeriods()
+                'periods' => $this->getValidPeriods(),
             ]
         );
     }

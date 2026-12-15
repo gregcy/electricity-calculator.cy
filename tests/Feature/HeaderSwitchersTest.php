@@ -19,7 +19,8 @@ it('shows the theme switcher with its three choices', function (string $url, arr
     $response = $this->get($url)->assertSuccessful();
 
     $response->assertSee('data-theme-switcher', false)
-        ->assertSee('role="radiogroup"', false);
+        ->assertSee('role="group" aria-label="'.$labels[0].'"', false)
+        ->assertDontSee('role="radio"', false);
 
     foreach (['system', 'light', 'dark'] as $choice) {
         $response->assertSee('data-theme-choice="'.$choice.'"', false);

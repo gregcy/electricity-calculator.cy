@@ -55,9 +55,7 @@ function apply() {
         ?.setAttribute('content', dark ? THEME_COLORS.dark : THEME_COLORS.light);
 
     document.querySelectorAll('[data-theme-choice]').forEach((button) => {
-        const checked = button.dataset.themeChoice === currentChoice;
-        button.setAttribute('aria-checked', String(checked));
-        button.tabIndex = checked ? 0 : -1;
+        button.setAttribute('aria-pressed', String(button.dataset.themeChoice === currentChoice));
     });
 
     if (changed) {
@@ -72,24 +70,12 @@ function choose(choice) {
 }
 
 /**
- * The switcher is a radio group: arrow keys move the choice, as with native radios.
+ * The switcher is a group of toggle buttons, each its own Tab stop; the chosen one is aria-pressed.
  */
 function initSwitcher(group) {
-    const buttons = [...group.querySelectorAll('[data-theme-choice]')];
-
-    buttons.forEach((button, index) => {
+    group.querySelectorAll('[data-theme-choice]').forEach((button) => {
         button.addEventListener('click', () => {
             choose(button.dataset.themeChoice);
-        });
-        button.addEventListener('keydown', (event) => {
-            const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
-            if (!step) {
-                return;
-            }
-            event.preventDefault();
-            const next = buttons[(index + step + buttons.length) % buttons.length];
-            choose(next.dataset.themeChoice);
-            next.focus();
         });
     });
 }

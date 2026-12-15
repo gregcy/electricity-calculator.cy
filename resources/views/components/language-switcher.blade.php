@@ -14,7 +14,7 @@
                   class="{{ $itemClass }} bg-white text-blue-700 shadow-sm dark:bg-night-100 dark:text-night-950">
         @else
             <a href="/{{ $locale }}/" hreflang="{{ $locale }}" lang="{{ $locale }}"
-               class="{{ $itemClass }} text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
+               class="{{ $itemClass }} text-white hover:underline underline-offset-4 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white">
         @endif
                 <img class="h-3.5 w-[21px] rounded-[2px] object-cover" src="{{ $language['flag'] }}" width="21" height="14" alt="">
                 <span class="sm:hidden" aria-hidden="true">{{ $language['short'] }}</span>

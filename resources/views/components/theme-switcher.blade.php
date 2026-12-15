@@ -15,11 +15,11 @@
     ];
 @endphp
 <div {{ $attributes->merge(['class' => 'inline-flex items-center gap-0.5 rounded-full bg-white/15 p-0.5']) }}
-     role="radiogroup" aria-label="{{ __('Theme') }}" data-theme-switcher>
+     role="group" aria-label="{{ __('Theme') }}" data-theme-switcher>
     @foreach ($choices as $choice => $option)
-        <button type="button" role="radio" aria-checked="false" data-theme-choice="{{ $choice }}"
+        <button type="button" aria-pressed="false" data-theme-choice="{{ $choice }}"
                 aria-label="{{ $option['label'] }}" title="{{ $option['label'] }}"
-                class="grid size-8 place-items-center rounded-full text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-checked:bg-white aria-checked:text-blue-700 aria-checked:shadow-sm dark:aria-checked:bg-night-100 dark:aria-checked:text-night-950">
+                class="grid size-8 place-items-center rounded-full text-white/85 hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white aria-pressed:bg-white aria-pressed:text-blue-700 aria-pressed:shadow-sm dark:aria-pressed:bg-night-100 dark:aria-pressed:text-night-950">
             <svg class="size-[18px]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{!! $option['icon'] !!}</svg>
         </button>
     @endforeach

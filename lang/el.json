@@ -77,5 +77,19 @@
     "Automatic theme (follows your device)": "Αυτόματο θέμα (όπως η συσκευή σας)",
     "Light theme": "Φωτεινό θέμα",
     "Dark theme": "Σκοτεινό θέμα",
-    "Language": "Γλώσσα"
+    "Language": "Γλώσσα",
+    "Top left corner of a bill, with the tariff code": "Πάνω αριστερή γωνία λογαριασμού, με τον κωδικό διατίμησης",
+    "Billing period on a bill": "Περίοδος χρέωσης σε λογαριασμό",
+    "Meter Readings section of a bill, with the IMP line": "Η ενότητα Ενδείξεις Μετρητή ενός λογαριασμού, με τη γραμμή ΕΙΣ",
+    "Meter Readings section of a bill, with the EXP line and the credit units brought forward": "Η ενότητα Ενδείξεις Μετρητή ενός λογαριασμού, με τη γραμμή ΕΞ και τις πιστωτικές μονάδες από μεταφορά",
+    "Cost breakdown": "Ανάλυση κόστους",
+    "Sources": "Πηγές",
+    "Fix these to calculate your cost:": "Διορθώστε τα παρακάτω για να υπολογιστεί το κόστος σας:",
+    "Choose a tariff from the list.": "Επιλέξτε διατίμηση από τη λίστα.",
+    "Enter your consumption in kWh, as a number of 0 or more.": "Εισαγάγετε την κατανάλωσή σας σε kWh, ως αριθμό 0 ή μεγαλύτερο.",
+    "Enter the returned solar power in kWh, as a number of 0 or more.": "Εισαγάγετε την επιστρεφόμενη ηλιακή ενέργεια σε kWh, ως αριθμό 0 ή μεγαλύτερο.",
+    "Enter your consumption during the standard period in kWh, as a number of 0 or more.": "Εισαγάγετε την κατανάλωσή σας κατά την κανονική περίοδο σε kWh, ως αριθμό 0 ή μεγαλύτερο.",
+    "Enter your consumption during the economy period in kWh, as a number of 0 or more.": "Εισαγάγετε την κατανάλωσή σας κατά την οικονομική περίοδο σε kWh, ως αριθμό 0 ή μεγαλύτερο.",
+    "Choose the month your bill was issued.": "Επιλέξτε τον μήνα που εκδόθηκε ο λογαριασμός σας.",
+    "Tick the box to include fixed costs, or leave it empty.": "Επιλέξτε το κουτί για να συμπεριληφθούν τα πάγια κόστη, ή αφήστε το κενό."
 }
