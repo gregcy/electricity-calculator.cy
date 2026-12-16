@@ -20,6 +20,12 @@ it('answers 503 when there is no data', function () {
         ->assertExactJson(['error' => 'No tariff data is available yet.']);
 });
 
+it('answers 503 when there is no data, even with an unknown parameter', function () {
+    $this->getJson('/api/calculateCost?consumption=600&solar=200')
+        ->assertStatus(503)
+        ->assertExactJson(['error' => 'No tariff data is available yet.']);
+});
+
 describe('with prices', function () {
     beforeEach(function () {
         seedEacPrices();
@@ -44,7 +50,7 @@ describe('with prices', function () {
     it('echoes the tariff 02 inputs', function () {
         $this->getJson('/api/calculateCost?tariffCode=02&consumptionStandard=400&consumptionEconomy=200')
             ->assertOk()
-            ->assertJson(['tariffCode' => '02', 'consumptionStandard' => 400, 'consumptionEconomy' => 200, 'total' => 159.06])
+            ->assertJson(['tariffCode' => '02', 'consumptionStandard' => 400, 'consumptionEconomy' => 200, 'total' => 231.17])
             ->assertJsonMissingPath('consumption')
             ->assertJsonMissingPath('returned');
     });
@@ -115,6 +121,17 @@ describe('with prices', function () {
         'returned too large to be a number' => ['consumption=600&returned=1e400', 'returned'],
         'standard kWh too large to be a number' => ['tariffCode=02&consumptionStandard=1e400', 'consumptionStandard'],
         'economy kWh too large to be a number' => ['tariffCode=02&consumptionEconomy=1e400', 'consumptionEconomy'],
+    ]);
+
+    it('rejects parameters it does not know, listing the ones it does', function (string $query, string $unknown) {
+        $this->getJson('/api/calculateCost?'.$query)
+            ->assertStatus(400)
+            ->assertExactJson(['error' => "Unknown parameter: {$unknown}. Valid parameters are tariffCode, consumption, returned, consumptionStandard, consumptionEconomy, period, includeFixed."]);
+    })->with([
+        'a guessed name' => ['tariffCode=01&consumption=600&solar=200', 'solar'],
+        'the wrong case' => ['tariffcode=02&consumption=600', 'tariffcode'],
+        'in place of a required one' => ['kwh=600', 'kwh'],
+        'more than one' => ['consumption=600&solar=200&month=2026-11', 'solar, month'],
     ]);
 
     it('handles a very large consumption', function () {

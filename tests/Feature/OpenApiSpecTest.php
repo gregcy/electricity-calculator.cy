@@ -13,6 +13,18 @@ it('publishes openapi.json matching api.yaml', function () {
     expect($published)->toEqual(Yaml::parseFile(base_path('api.yaml')));
 });
 
+it('describes every JSON answer with a schema', function () {
+    $spec = Yaml::parseFile(base_path('api.yaml'));
+
+    foreach ($spec['paths'] as $path => $operations) {
+        foreach ($operations['get']['responses'] as $status => $response) {
+            foreach ($response['content'] ?? [] as $content) {
+                expect($content)->toHaveKey('schema', message: "{$path} {$status} has no schema");
+            }
+        }
+    }
+});
+
 it('documents every API route', function () {
     $spec = Yaml::parseFile(base_path('api.yaml'));
 

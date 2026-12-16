@@ -25,7 +25,7 @@ describe('with prices', function () {
             ->assertSee('## Current prices (November 2026)', false)
             ->assertSee('Tariff 01: €0.3938 per kWh', false)
             ->assertSee('€0.0557 per kWh covered by solar credits', false)
-            ->assertSee('Tariff 02: €0.2922 per kWh standard', false)
+            ->assertSee('Tariff 02: €0.4123 per kWh standard', false)
             ->assertSee('https://electricity-calculator.cy/api/calculateCost?', false)
             ->assertSee('https://electricity-calculator.cy/api/openapi.json', false);
     });
@@ -36,6 +36,16 @@ describe('with prices', function () {
             ->assertSee("- Tariff 08: €0.2749 per kWh\n", false)
             ->assertSee('EAC does not publish how net metering credits are charged on tariff 08', false)
             ->assertSee('on tariff 08 the result is an estimate', false);
+    });
+
+    it('explains what the current rate applies to and the mistakes to avoid', function () {
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertSee('standard 09:00-23:00, economy 23:00-09:00', false)
+            ->assertSee('means "not available", not free electricity', false)
+            ->assertSee('the latest month with data', false)
+            ->assertSee('## Common mistakes', false)
+            ->assertSee('`returned` above `consumption`', false);
     });
 
     it('leaves out a tariff with no data', function () {

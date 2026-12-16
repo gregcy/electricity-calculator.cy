@@ -72,7 +72,7 @@ The cost of a whole bill, worked out the same way as the web calculator. Paramet
 curl "https://electricity-calculator.cy/api/calculateCost?tariffCode=01&consumption=600&returned=200"
 ```
 
-The answer has the tariff, period, the inputs, `total` in euro and a `breakdown`. Invalid input answers `400` with `{"error": "..."}` saying what to change.
+The answer has the tariff, period, the inputs, `total` in euro and a `breakdown`. Invalid input, including a parameter not listed above, answers `400` with `{"error": "..."}` saying what to change.
 
 The full specification is in [`api.yaml`](api.yaml) (OpenAPI 3), published as JSON at [electricity-calculator.cy/api/openapi.json](https://electricity-calculator.cy/api/openapi.json). The rendered documentation is at [electricity-calculator.cy/api](https://electricity-calculator.cy/api).
 

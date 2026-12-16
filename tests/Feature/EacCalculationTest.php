@@ -1,6 +1,8 @@
 <?php
 
 use App\Models\Adjustment;
+use App\Models\Cost;
+use App\Models\Tariff;
 use App\Traits\EACTrait;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -37,13 +39,27 @@ it('gives the same bill as before', function (string $tariff, float $first, floa
     '01: 600 kWh, 200 returned, fixed' => ['01', 600, 200, true, 174.53, 27.55],
     '01: 600 kWh, 800 returned, fixed' => ['01', 600, 800, true, 39.29, 6.27],
     '01: 600 kWh, no fixed' => ['01', 600, 0, false, 236.27, 37.24],
-    '02: 400 standard, 200 economy, fixed' => ['02', 400, 200, true, 159.06, 24.92],
-    '02: 300 economy only, no fixed' => ['02', 0, 300, false, 54.48, 8.46],
+    '02: 400 standard, 200 economy, fixed' => ['02', 400, 200, true, 231.17, 36.43],
+    '02: 300 economy only, no fixed' => ['02', 0, 300, false, 90.54, 14.22],
     '08: 600 kWh (first band), fixed' => ['08', 600, 0, true, 167.31, 26.71],
     '08: 1500 kWh (second band), fixed' => ['08', 1500, 0, true, 427.81, 68.31],
     '08: 2500 kWh (third band), fixed' => ['08', 2500, 0, true, 744.82, 118.92],
     '08: 600 kWh, 200 returned, fixed' => ['08', 600, 200, true, 112.34, 17.94],
 ]);
+
+it('charges tariff 02 the month\'s fuel adjustment total when there is no revised price', function () {
+    $costs = $this->eac->calculateEACCost02(400, 200, false, $this->date, $this->date);
+
+    expect(round($costs->fuelAdjustment, 6))->toBe(60.6);
+});
+
+it('charges tariff 02 the revised fuel adjustment price when there is one', function () {
+    Adjustment::query()->where('start_date', '2026-11-01')->update(['revised_fuel_adjustment_price' => 0.095]);
+
+    $costs = $this->eac->calculateEACCost02(400, 200, false, $this->date, $this->date);
+
+    expect(round($costs->fuelAdjustment, 6))->toBe(57.0);
+});
 
 it('charges tariff 08 the month\'s fuel adjustment total when there is no revised price', function () {
     $costs = $this->eac->calculateEACCost08(600, 0, false, $this->date, $this->date);
@@ -81,4 +97,40 @@ it('adds VAT at the same precision as the other parts', function () {
 
     expect($costs->calculateTotal(6))->toBe(0.393785)
         ->and($costs->calculateVat(6))->toBe(0.062075);
+});
+
+/**
+ * EAC's "Bill explanation" page, the bill of 16 January 2026:
+ * https://pilot.eac.com.cy/en/supply/for-the-house/household-account-explanation/
+ */
+it('matches the net-metering bill EAC publishes as an example', function () {
+    Tariff::query()->where('code', '01')->update([
+        'energy_charge_normal' => 0.1034,
+        'network_charge_normal' => 0.0366,
+        'ancillary_services_normal' => 0.0065,
+        'recurring_meter_reading' => 0.96,
+        'recurring_supply_charge' => 6.88,
+    ]);
+    Cost::query()->where('name', 'VAT')->update(['value' => 0.09]);
+    Adjustment::query()->where('start_date', '2026-01-01')->update([
+        'total' => 0.109754,
+        'revised_fuel_adjustment_price' => 0.099308,
+    ]);
+
+    $bill = $this->eac->calculateBill('01', 803, 322, 0, 0, true, '2026-01');
+
+    expect($this->eac->formatCostsBill($bill))->toBe([
+        'total' => 155.41,
+        'breakdown' => [
+            'electricityGeneration' => 49.74,
+            'networkUsage' => 29.39,
+            'ancillaryServices' => 5.22,
+            'meterReading' => 0.96,
+            'electricitySupply' => 6.88,
+            'fuelAdjustment' => 47.77,
+            'publicServiceObligation' => 0.41,
+            'resEsFund' => 2.41,
+            'vat' => 12.63,
+        ],
+    ]);
 });

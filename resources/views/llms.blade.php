@@ -33,7 +33,7 @@ EAC does not publish how net metering credits are charged on tariff 08, so no pr
 ## Which tariff
 
 - 01: single-rate domestic. Most homes.
-- 02: two-rate domestic, for meters that record standard and economy periods separately.
+- 02: two-rate domestic, for meters that record standard and economy periods separately. Cyprus time: standard 09:00-23:00, economy 23:00-09:00.
 - 08: vulnerable customers (the special tariff for eligible households).
 
 ## Calculate a bill
@@ -41,7 +41,7 @@ EAC does not publish how net metering credits are charged on tariff 08, so no pr
 Use `GET https://electricity-calculator.cy/api/calculateCost`. An EAC bill normally covers two months: pass the bill's kWh and the month the bill was issued.
 
 - `consumption`: kWh taken from the grid (tariffs 01 and 08). Use a dot for decimals.
-- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08; on tariff 08 the result is an estimate, as EAC does not publish how net metering applies to it).
+- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08; on tariff 08 the result is an estimate, as EAC does not publish how net metering applies to it). If `returned` is more than `consumption`, only the kWh up to `consumption` lower the bill; the answer does not mention the rest.
 - `consumptionStandard`, `consumptionEconomy`: kWh in each period (tariff 02).
 - `period`: the month the bill was issued, `YYYY-MM`. Defaults to the latest month with data.
 - `includeFixed`: include the fixed meter-reading and supply charges, `true` (default) or `false`.
@@ -54,6 +54,28 @@ Examples:
 - 600 kWh with 200 kWh returned by solar panels: https://electricity-calculator.cy/api/calculateCost?tariffCode=01&consumption=600&returned=200
 - Tariff 02, 400 kWh standard and 200 kWh economy: https://electricity-calculator.cy/api/calculateCost?tariffCode=02&consumptionStandard=400&consumptionEconomy=200
 - Today's price of one kWh on tariff 01: https://electricity-calculator.cy/api/getCurrentRate?tariffCode=01
+
+## Common mistakes
+
+These answer 400. Some fetch tools hide the error text, so check them first:
+
+- `tariffCode=1`: use two digits, `01`, `02` or `08`.
+- `consumption=600,5`: use a dot, `600.5`.
+- `period=2026-1` or `period=November 2026`: use `YYYY-MM`, and only a month with data.
+- `consumption` or `returned` on tariff 02: use `consumptionStandard` and `consumptionEconomy`.
+- `consumptionStandard` or `consumptionEconomy` on tariff 01 or 08: use `consumption`.
+- Any parameter not listed above, such as `solar` or `kwh`. Names are case-sensitive.
+
+This one answers 200, so check it yourself: `returned` above `consumption` (see `returned` above).
+
+## Today's price of one kWh
+
+Use `GET https://electricity-calculator.cy/api/getCurrentRate`, with `tariffCode` and, for solar, `creditUnits=true`. The answer does not say what its price applies to:
+
+- The month is the latest month with data{{ $periodLabel ? ", now {$periodLabel}" : '' }}.
+- On tariff 02 it is the rate for the current hour in Cyprus, standard or economy (hours above). Both prices are under Current prices.
+- `tariffCode=08&creditUnits=true` answers `total: 0`. That means "not available", not free electricity: EAC does not publish that price.
+- Fixed charges are not included.
 
 ## Links
 

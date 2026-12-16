@@ -247,7 +247,7 @@ trait EACTrait
                         * ($consumptionNormal + $consumptionReduced);
             } else {
                 $costs->fuelAdjustment
-                    = $adjustment->cost
+                    = $adjustment->total
                         * ($consumptionNormal + $consumptionReduced);
             }
             $costs->addSource(

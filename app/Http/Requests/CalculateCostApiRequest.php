@@ -20,6 +20,16 @@ class CalculateCostApiRequest extends FormRequest
     use EACTrait;
     use NormalizesBooleanStrings;
 
+    private const PARAMETERS = [
+        'tariffCode',
+        'consumption',
+        'returned',
+        'consumptionStandard',
+        'consumptionEconomy',
+        'period',
+        'includeFixed',
+    ];
+
     public function authorize(): bool
     {
         return true;
@@ -27,6 +37,8 @@ class CalculateCostApiRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        $this->rejectUnknownParameters();
+
         $defaults = [];
         if (! $this->has('tariffCode')) {
             $defaults['tariffCode'] = '01';
@@ -99,6 +111,23 @@ class CalculateCostApiRequest extends FormRequest
         }
 
         return $messages;
+    }
+
+    /**
+     * A guessed parameter name would otherwise be ignored and give a believable
+     * wrong bill. With no data at all, validation answers 503 as usual.
+     */
+    private function rejectUnknownParameters(): void
+    {
+        $unknown = array_diff(array_keys($this->query()), self::PARAMETERS);
+
+        if ($unknown === [] || $this->getCurrentValidPeriod() === null) {
+            return;
+        }
+
+        throw new HttpResponseException(response()->json([
+            'error' => 'Unknown parameter: '.implode(', ', $unknown).'. Valid parameters are '.implode(', ', self::PARAMETERS).'.',
+        ], 400));
     }
 
     protected function failedValidation(Validator $validator): void
