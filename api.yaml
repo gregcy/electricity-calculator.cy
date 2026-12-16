@@ -110,8 +110,7 @@ paths:
           in: query
           description: >-
             kWh exported to the grid by solar panels under net metering. Tariffs 01 and 08 only. On tariff 08 the
-            result leaves out the charge per kW of solar panels (CERA decision 16/2019), so the real bill is probably
-            higher. EAC does not offer net metering on tariff 02. If this is more than
+            charge per kW of solar panels (CERA decision 16/2019) is not included. EAC does not offer net metering on tariff 02. If this is more than
             consumption, only the kWh up to consumption lower the bill; the answer does not mention the rest.
           required: false
           schema:

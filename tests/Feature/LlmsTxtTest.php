@@ -34,8 +34,9 @@ describe('with prices', function () {
         $this->get('/llms.txt')
             ->assertOk()
             ->assertSee("- Tariff 08: €0.2749 per kWh\n", false)
-            ->assertSee('net metering on tariff 08 is charged by the size of the solar system', false)
-            ->assertSee('on tariff 08 the result leaves out the charge per kW of solar panels', false);
+            ->assertSee('net metering on tariff 08 is charged per kW of solar panels (CERA decision 16/2019), not per kWh', false)
+            ->assertDontSee('28.97')
+            ->assertSee('on tariff 08 the charge per kW of solar panels is not included', false);
     });
 
     it('explains what the current rate applies to and the mistakes to avoid', function () {
