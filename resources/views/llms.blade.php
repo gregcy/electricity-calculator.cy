@@ -22,7 +22,11 @@ Per kWh, including every charge and VAT, for bills issued in {{ $periodLabel }}.
 - Tariff 02: {{ $price($rates['02']['standard']) }} per kWh standard; {{ $price($rates['02']['economy']) }} per kWh economy
 @endisset
 @isset($rates['08'])
-- Tariff 08: {{ $price($rates['08']['full']) }} per kWh; {{ $price($rates['08']['withCredits']) }} per kWh covered by solar credits
+- Tariff 08: {{ $price($rates['08']['full']) }} per kWh
+@endisset
+@isset($rates['08'])
+
+EAC does not publish how net metering credits are charged on tariff 08, so no price with credits is given for it.
 @endisset
 @endif
 
@@ -37,7 +41,7 @@ Per kWh, including every charge and VAT, for bills issued in {{ $periodLabel }}.
 Use `GET https://electricity-calculator.cy/api/calculateCost`. An EAC bill normally covers two months: pass the bill's kWh and the month the bill was issued.
 
 - `consumption`: kWh taken from the grid (tariffs 01 and 08). Use a dot for decimals.
-- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08).
+- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08; on tariff 08 the result is an estimate, as EAC does not publish how net metering applies to it).
 - `consumptionStandard`, `consumptionEconomy`: kWh in each period (tariff 02).
 - `period`: the month the bill was issued, `YYYY-MM`. Defaults to the latest month with data.
 - `includeFixed`: include the fixed meter-reading and supply charges, `true` (default) or `false`.

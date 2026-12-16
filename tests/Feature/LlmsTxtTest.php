@@ -30,6 +30,14 @@ describe('with prices', function () {
             ->assertSee('https://electricity-calculator.cy/api/openapi.json', false);
     });
 
+    it('gives no tariff 08 price with solar credits, which EAC does not publish', function () {
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertSee("- Tariff 08: €0.2749 per kWh\n", false)
+            ->assertSee('EAC does not publish how net metering credits are charged on tariff 08', false)
+            ->assertSee('on tariff 08 the result is an estimate', false);
+    });
+
     it('leaves out a tariff with no data', function () {
         Tariff::where('code', '08')->delete();
 

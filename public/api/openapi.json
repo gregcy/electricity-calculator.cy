@@ -38,7 +38,7 @@
           {
             "name": "creditUnits",
             "in": "query",
-            "description": "Whether the kWh is covered by credit units from net metering (solar). Accepts true, false, 1 or 0.",
+            "description": "Whether the kWh is covered by credit units from net metering (solar). Accepts true, false, 1 or 0. On tariff 08 the answer with credits is an estimate: EAC does not publish how net metering credits are charged on it.",
             "required": false,
             "schema": {
               "type": "boolean",
@@ -124,7 +124,7 @@
           {
             "name": "returned",
             "in": "query",
-            "description": "kWh exported to the grid by solar panels under net metering. Tariffs 01 and 08 only.",
+            "description": "kWh exported to the grid by solar panels under net metering. Tariffs 01 and 08 only. On tariff 08 the result is an estimate: EAC does not publish how net metering credits are charged on it.",
             "required": false,
             "schema": {
               "type": "number",
