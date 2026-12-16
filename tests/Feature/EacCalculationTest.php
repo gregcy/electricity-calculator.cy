@@ -1,0 +1,45 @@
+<?php
+
+use App\Traits\EACTrait;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+beforeEach(function () {
+    seedEacPrices();
+    $this->eac = new class
+    {
+        use EACTrait;
+    };
+    $this->date = new DateTime('2026-11-01');
+});
+
+it('prices 600 kWh on tariff 01 with fixed charges', function () {
+    $costs = $this->eac->calculateEACCost01(600, 0, true, $this->date, $this->date);
+
+    expect(round($costs->electricityGeneration, 6))->toBe(107.34)
+        ->and(round($costs->networkUsage, 6))->toBe(23.58)
+        ->and(round($costs->ancillaryServices, 6))->toBe(4.2)
+        ->and(round($costs->fuelAdjustment, 6))->toBe(60.6)
+        ->and(round($costs->publicServiceObligation, 6))->toBe(0.306)
+        ->and(round($costs->resEsFund, 6))->toBe(3.0)
+        ->and($costs->calculateVat(2))->toBe(38.18)
+        ->and($costs->calculateTotal(2))->toBe(242.14);
+});
+
+it('gives the same bill as before', function (string $tariff, float $first, float $second, bool $includeFixed, float $total, float $vat) {
+    $costs = $this->eac->{'calculateEACCost'.$tariff}($first, $second, $includeFixed, $this->date, $this->date);
+
+    expect($costs->calculateTotal(2))->toBe($total)
+        ->and($costs->calculateVat(2))->toBe($vat);
+})->with([
+    '01: 600 kWh, 200 returned, fixed' => ['01', 600, 200, true, 174.53, 27.55],
+    '01: 600 kWh, 800 returned, fixed' => ['01', 600, 800, true, 39.29, 6.27],
+    '01: 600 kWh, no fixed' => ['01', 600, 0, false, 236.27, 37.24],
+    '02: 400 standard, 200 economy, fixed' => ['02', 400, 200, true, 159.06, 24.92],
+    '02: 300 economy only, no fixed' => ['02', 0, 300, false, 54.48, 8.46],
+    '08: 600 kWh (first band), fixed' => ['08', 600, 0, true, 95.2, 15.2],
+    '08: 1500 kWh (second band), fixed' => ['08', 1500, 0, true, 247.52, 39.52],
+    '08: 2500 kWh (third band), fixed' => ['08', 2500, 0, true, 420.55, 67.15],
+    '08: 600 kWh, 200 returned, fixed' => ['08', 600, 200, true, 64.26, 10.26],
+]);
