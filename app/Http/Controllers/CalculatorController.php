@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\CalculateCostRequest;
 use App\Traits\EACTrait;
+use Illuminate\Support\Facades\App;
 use Illuminate\View\View;
 use NumberFormatter;
 
@@ -22,6 +23,7 @@ class CalculatorController extends Controller
     {
         return view('calculator.page', [
             'periods' => $this->getValidPeriods(),
+            'currentPrice' => $this->currentPrice(),
         ]);
     }
 
@@ -77,7 +79,31 @@ class CalculatorController extends Controller
                 'vat_rate' => $vat_rate,
                 'sources' => $sources,
                 'periods' => $this->getValidPeriods(),
+                'currentPrice' => $this->currentPrice(),
             ]
         );
+    }
+
+    /**
+     * Today's tariff 01 price for the header, formatted for the page's
+     * locale, or null when there is no data for tariff 01.
+     *
+     * @return array{periodLabel: string, full: string, withCredits: string}|null
+     */
+    private function currentPrice(): ?array
+    {
+        $current = $this->currentRates();
+        if ($current === null || ! isset($current['rates']['01'])) {
+            return null;
+        }
+
+        $formatter = new NumberFormatter(App::getLocale(), NumberFormatter::CURRENCY);
+        $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, 3);
+
+        return [
+            'periodLabel' => $this->localizeDates([$current['period']])[$current['period']],
+            'full' => $formatter->formatCurrency($current['rates']['01']['full'], 'EUR'),
+            'withCredits' => $formatter->formatCurrency($current['rates']['01']['withCredits'], 'EUR'),
+        ];
     }
 }

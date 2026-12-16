@@ -91,5 +91,6 @@
     "Enter your consumption during the standard period in kWh, as a number of 0 or more.": "Εισαγάγετε την κατανάλωσή σας κατά την κανονική περίοδο σε kWh, ως αριθμό 0 ή μεγαλύτερο.",
     "Enter your consumption during the economy period in kWh, as a number of 0 or more.": "Εισαγάγετε την κατανάλωσή σας κατά την οικονομική περίοδο σε kWh, ως αριθμό 0 ή μεγαλύτερο.",
     "Choose the month your bill was issued.": "Επιλέξτε τον μήνα που εκδόθηκε ο λογαριασμός σας.",
-    "Tick the box to include fixed costs, or leave it empty.": "Επιλέξτε το κουτί για να συμπεριληφθούν τα πάγια κόστη, ή αφήστε το κενό."
+    "Tick the box to include fixed costs, or leave it empty.": "Επιλέξτε το κουτί για να συμπεριληφθούν τα πάγια κόστη, ή αφήστε το κενό.",
+    "Current price (:month, tariff 01): :full per kWh, :credit per kWh covered by solar credits": "Τρέχουσα τιμή (:month, διατίμηση 01): :full ανά kWh, :credit ανά kWh που καλύπτεται από ηλιακές πιστωτικές μονάδες"
 }

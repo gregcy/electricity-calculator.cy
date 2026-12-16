@@ -43,6 +43,8 @@
         <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
         <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
         <link rel="manifest" href="/site.webmanifest">
+        <link rel="service-desc" type="application/json" href="/api/openapi.json">
+        <link rel="alternate" type="text/markdown" title="llms.txt" href="/llms.txt">
         <!-- Multilingual -->
         <link rel="alternate" hreflang="en" href="https://electricity-calculator.cy/en/" />
         <link rel="alternate" hreflang="el" href="https://electricity-calculator.cy/el/" />
@@ -112,6 +114,7 @@
                 <div class="text-white text-xl w-full">
                     {{ __('The calculator uses the latest tariffs from the Electricity Authority of Cyprus to calculate the cost of your electricity consumption.') }}
                 </div>
+                <x-current-price :price="$currentPrice ?? null" />
                 <div class="text-sm text-white w-full pt-4 pb-2">
                     <p>{{ __('This site is not affiliated with the Electricity Authority of Cyprus.') }}</p>
                 </div>
