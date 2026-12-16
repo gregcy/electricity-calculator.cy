@@ -1,0 +1,63 @@
+@php
+    $price = fn (float $rate): string => '€'.number_format($rate, 4);
+    $rates = $current['rates'] ?? [];
+@endphp
+# Cyprus Electricity Calculator
+
+> Works out what electricity costs in Cyprus from the Electricity Authority of Cyprus (EAC) tariffs: today's price per kWh, and the cost of a whole bill through a free JSON API. Not affiliated with EAC.
+
+@if ($current === null)
+## Current prices
+
+Prices are not available yet.
+@else
+## Current prices ({{ $periodLabel }})
+
+Per kWh, including every charge and VAT, for bills issued in {{ $periodLabel }}. Fixed meter-reading and supply charges are not included.
+
+@isset($rates['01'])
+- Tariff 01: {{ $price($rates['01']['full']) }} per kWh; {{ $price($rates['01']['withCredits']) }} per kWh covered by solar credits
+@endisset
+@isset($rates['02'])
+- Tariff 02: {{ $price($rates['02']['standard']) }} per kWh standard; {{ $price($rates['02']['economy']) }} per kWh economy
+@endisset
+@isset($rates['08'])
+- Tariff 08: {{ $price($rates['08']['full']) }} per kWh; {{ $price($rates['08']['withCredits']) }} per kWh covered by solar credits
+@endisset
+@endif
+
+## Which tariff
+
+- 01: single-rate domestic. Most homes.
+- 02: two-rate domestic, for meters that record standard and economy periods separately.
+- 08: vulnerable customers (the special tariff for eligible households).
+
+## Calculate a bill
+
+Use `GET https://electricity-calculator.cy/api/calculateCost`. An EAC bill normally covers two months: pass the bill's kWh and the month the bill was issued.
+
+- `consumption`: kWh taken from the grid (tariffs 01 and 08). Use a dot for decimals.
+- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08).
+- `consumptionStandard`, `consumptionEconomy`: kWh in each period (tariff 02).
+- `period`: the month the bill was issued, `YYYY-MM`. Defaults to the latest month with data.
+- `includeFixed`: include the fixed meter-reading and supply charges, `true` (default) or `false`.
+
+The answer is JSON with `total` in euro and a `breakdown`. A 400 answer's `error` says how to fix the request.
+
+Examples:
+
+- 600 kWh on tariff 01: https://electricity-calculator.cy/api/calculateCost?tariffCode=01&consumption=600
+- 600 kWh with 200 kWh returned by solar panels: https://electricity-calculator.cy/api/calculateCost?tariffCode=01&consumption=600&returned=200
+- Tariff 02, 400 kWh standard and 200 kWh economy: https://electricity-calculator.cy/api/calculateCost?tariffCode=02&consumptionStandard=400&consumptionEconomy=200
+- Today's price of one kWh on tariff 01: https://electricity-calculator.cy/api/getCurrentRate?tariffCode=01
+
+## Links
+
+- [OpenAPI specification](https://electricity-calculator.cy/api/openapi.json)
+- [API documentation](https://electricity-calculator.cy/api)
+- [Calculator in English](https://electricity-calculator.cy/en/)
+- [Calculator in Greek](https://electricity-calculator.cy/el/)
+
+## Data
+
+Fuel adjustments are imported from EAC twice a day. Tariffs and other charges are entered by hand when EAC changes them.

@@ -1,6 +1,7 @@
 <?php
 
 use App\Http\Controllers\CalculatorController;
+use App\Http\Controllers\LlmsTxtController;
 use Illuminate\Support\Facades\Route;
 
 /*
@@ -14,5 +15,6 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
+Route::get('/llms.txt', [LlmsTxtController::class, 'show']);
 Route::get('/{lang?}', [CalculatorController::class, 'index']);
 Route::post('/{lang?}', [CalculatorController::class, 'calculate'])->name('calculator.calculate');

@@ -1,0 +1,49 @@
+<?php
+
+use App\Models\Tariff;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+uses(RefreshDatabase::class);
+
+it('still serves llms.txt with no data', function () {
+    $this->get('/llms.txt')
+        ->assertOk()
+        ->assertSee('# Cyprus Electricity Calculator', false)
+        ->assertSee('Prices are not available yet.');
+});
+
+describe('with prices', function () {
+    beforeEach(function () {
+        seedEacPrices();
+    });
+
+    it('serves llms.txt as markdown with today’s prices', function () {
+        $response = $this->get('/llms.txt')->assertOk();
+
+        expect($response->headers->get('Content-Type'))->toStartWith('text/markdown');
+        $response->assertSee('# Cyprus Electricity Calculator', false)
+            ->assertSee('## Current prices (November 2026)', false)
+            ->assertSee('Tariff 01: €0.3917 per kWh', false)
+            ->assertSee('€0.0568 per kWh covered by solar credits', false)
+            ->assertSee('Tariff 02: €0.2963 per kWh standard', false)
+            ->assertSee('https://electricity-calculator.cy/api/calculateCost?', false)
+            ->assertSee('https://electricity-calculator.cy/api/openapi.json', false);
+    });
+
+    it('leaves out a tariff with no data', function () {
+        Tariff::where('code', '08')->delete();
+
+        $this->get('/llms.txt')
+            ->assertOk()
+            ->assertSee('Tariff 01: €', false)
+            ->assertDontSee('Tariff 08: €', false);
+    });
+
+    it('serves llms.txt in English on the Greek site too', function () {
+        $this->withCookie('locale', 'el')
+            ->get('/llms.txt')
+            ->assertOk()
+            ->assertSee('## Current prices (November 2026)', false)
+            ->assertDontSee('Νοέμβριος');
+    });
+});
