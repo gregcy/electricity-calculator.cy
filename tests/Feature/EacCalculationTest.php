@@ -43,3 +43,14 @@ it('gives the same bill as before', function (string $tariff, float $first, floa
     '08: 2500 kWh (third band), fixed' => ['08', 2500, 0, true, 420.55, 67.15],
     '08: 600 kWh, 200 returned, fixed' => ['08', 600, 200, true, 64.26, 10.26],
 ]);
+
+it('starts a period on the first of the month', function () {
+    expect($this->eac->periodStart('2026-02')->format('Y-m-d H:i:s'))->toBe('2026-02-01 00:00:00');
+});
+
+it('bills through calculateBill the same as calling calculateEACCost01 directly', function () {
+    $direct = $this->eac->calculateEACCost01(600, 200, true, $this->date, $this->date);
+    $bill = $this->eac->calculateBill('01', 600, 200, 0, 0, true, '2026-11');
+
+    expect($bill->calculateTotal(2))->toBe($direct->calculateTotal(2));
+});

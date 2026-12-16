@@ -36,44 +36,20 @@ class CalculatorController extends Controller
             'consumption-standard' => $validated['consumption-standard'] ?? 0,
             'consumption-economy' => $validated['consumption-economy'] ?? 0,
             'include-fixed' => $validated['include-fixed'] ?? 0,
-            'date-start' => date_create_from_format(
-                'Y-m',
-                $validated['period']
-            )
-            ?? date_create('now'),
-            'date-end' => date_create_from_format(
-                'Y-m',
-                $validated['period']
-            )
-            ?? date_create('now'),
+            'date-start' => $this->periodStart($validated['period']),
+            'date-end' => $this->periodStart($validated['period']),
             'period' => $validated['period'],
         ];
 
-        if ($validated['tariff'] == '01') {
-            $cost = $this->calculateEACCost01(
-                $values['consumption'],
-                $values['credit-amount'],
-                $values['include-fixed'],
-                $values['date-start'],
-                $values['date-end']
-            );
-        } elseif ($validated['tariff'] == '02') {
-            $cost = $this->calculateEACCost02(
-                $values['consumption-standard'],
-                $values['consumption-economy'],
-                $values['include-fixed'],
-                $values['date-start'],
-                $values['date-end']
-            );
-        } elseif ($validated['tariff'] == '08') {
-            $cost = $this->calculateEACCost08(
-                $values['consumption'],
-                $values['credit-amount'],
-                $values['include-fixed'],
-                $values['date-start'],
-                $values['date-end']
-            );
-        }
+        $cost = $this->calculateBill(
+            $values['tariff'],
+            (float) $values['consumption'],
+            (float) $values['credit-amount'],
+            (float) $values['consumption-standard'],
+            (float) $values['consumption-economy'],
+            (bool) $values['include-fixed'],
+            $values['period']
+        );
         $sources = $cost->getSourceList();
         $formattedCost = $this->formatCostsCalculator($cost);
         $currencyFormatter = numfmt_create('en', NumberFormatter::CURRENCY);

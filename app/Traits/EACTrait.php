@@ -700,6 +700,37 @@ trait EACTrait
     }
 
     /**
+     * The first day of a YYYY-MM period, at midnight.
+     */
+    public function periodStart(string $period): DateTime
+    {
+        return DateTime::createFromFormat('!Y-m', $period);
+    }
+
+    /**
+     * The bill for one period: tariffs 01 and 08 use consumption and returned
+     * kWh, tariff 02 the standard and economy kWh. The web form and the API
+     * both call this, so they always agree.
+     */
+    public function calculateBill(
+        string $tariffCode,
+        float $consumption,
+        float $returned,
+        float $consumptionStandard,
+        float $consumptionEconomy,
+        bool $includeFixed,
+        string $period
+    ): EacCosts {
+        $date = $this->periodStart($period);
+
+        return match ($tariffCode) {
+            '02' => $this->calculateEACCost02($consumptionStandard, $consumptionEconomy, $includeFixed, $date, $date),
+            '08' => $this->calculateEACCost08($consumption, $returned, $includeFixed, $date, $date),
+            default => $this->calculateEACCost01($consumption, $returned, $includeFixed, $date, $date),
+        };
+    }
+
+    /**
      * The latest month that has a tariff, an adjustment and every cost,
      * or null when there is none yet.
      */
