@@ -2,27 +2,28 @@
 
 namespace App\Http\Controllers;
 
-use App\Classes\EacCosts;
+use App\Http\Concerns\NormalizesBooleanStrings;
 use App\Traits\EACTrait;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 /**
- * EAC Get Curremt Rate Controller
+ * EAC Get Current Rate Controller
  * {@inheritdoc}
  */
 class GetCurrentRate extends Controller
 {
     use EACTrait;
+    use NormalizesBooleanStrings;
 
     /**
      * Display the current EAC rate in Json format for API.
      */
-    public function index(Request $request)
+    public function index(Request $request): JsonResponse
     {
-        $cost = new EacCosts;
-        $json = '';
+        $this->normalizeBooleanStrings($request, ['creditUnits']);
 
         try {
             $request->validate(
@@ -35,8 +36,8 @@ class GetCurrentRate extends Controller
         } catch (ValidationException $e) {
             return response()->json(['error' => $e->getMessage()], 400);
         }
-        $tariffCode = request('tariffCode', '01');
-        $creditUnits = request('creditUnits', 0);
+        $tariffCode = $request->input('tariffCode', '01');
+        $creditUnits = (bool) $request->input('creditUnits', 0);
 
         $latestDataDate = $this->getCurrentValidPeriod();
 
@@ -44,70 +45,26 @@ class GetCurrentRate extends Controller
             return response()->json(['error' => 'No tariff data is available yet.'], 503);
         }
 
-        if ($tariffCode == '01') {
-            if (! $creditUnits) {
-                $cost = $this->calculateEACCost01(
-                    1,
-                    0,
-                    false,
-                    date_create($latestDataDate),
-                    date_create($latestDataDate)
-                );
-            } else {
-                $cost = $this->calculateEACCost01(
-                    1,
-                    1,
-                    false,
-                    date_create($latestDataDate),
-                    date_create($latestDataDate)
-                );
-            }
-        } elseif ($tariffCode == '02') {
-            $time_now = date('H') + 3;
-            if ($time_now >= 9 && $time_now < 23) {
-                $cost = $this->calculateEACCost02(
-                    1,
-                    0,
-                    false,
-                    date_create($latestDataDate),
-                    date_create($latestDataDate)
-                );
-            } else {
-                $cost = $this->calculateEACCost02(
-                    0,
-                    1,
-                    false,
-                    date_create($latestDataDate),
-                    date_create($latestDataDate)
-                );
-            }
-        } elseif ($tariffCode == '08') {
-            if (! $creditUnits) {
-                $cost = $this->calculateEACCost08(
-                    1,
-                    0,
-                    false,
-                    date_create($latestDataDate),
-                    date_create($latestDataDate)
-                );
-            } else {
-                $cost = $this->calculateEACCost08(
-                    1,
-                    1,
-                    false,
-                    date_create($latestDataDate),
-                    date_create($latestDataDate)
-                );
-            }
+        $hour = now('Europe/Nicosia')->hour;
+        $economyHour = $hour < 9 || $hour >= 23;
+
+        $cost = $this->unitRateCosts(
+            $tariffCode,
+            $creditUnits,
+            $economyHour,
+            $this->periodStart($latestDataDate)
+        );
+
+        if ($cost === null) {
+            return response()->json(['error' => "No tariff data is available for tariff {$tariffCode} yet."], 503);
         }
+
         $cost = $this->formatCostsAPI($cost);
         $total = $cost['total'];
         unset($cost['total']);
-        $json = ['measurement' => '€/kWh',
-            'total' => $total, 'breakdown' => $cost];
 
         return response()->json(
-            $json,
+            ['measurement' => '€/kWh', 'total' => $total, 'breakdown' => $cost],
             200
         );
     }

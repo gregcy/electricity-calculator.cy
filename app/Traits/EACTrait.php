@@ -9,7 +9,9 @@ use App\Models\Tariff;
 use DateInterval;
 use DatePeriod;
 use DateTime;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Facades\App;
+use Illuminate\Support\Facades\Cache;
 use IntlDateFormatter;
 use stdClass;
 
@@ -409,7 +411,28 @@ trait EACTrait
         DateTime $periodStart,
         DateTime $periodEnd
     ): Tariff {
-        return Tariff::where('code', $tariff)
+        return $this->tariffQuery($tariff, $periodStart, $periodEnd)->first();
+    }
+
+    /**
+     * Whether there is a tariff row for this code covering the date.
+     */
+    public function hasTariff(string $tariffCode, DateTime $date): bool
+    {
+        return $this->tariffQuery($tariffCode, $date, $date)->exists();
+    }
+
+    /**
+     * The tariff rows for a code that cover a period.
+     *
+     * @return Builder<Tariff>
+     */
+    private function tariffQuery(
+        string $tariffCode,
+        DateTime $periodStart,
+        DateTime $periodEnd
+    ): Builder {
+        return Tariff::where('code', $tariffCode)
             ->where(
                 function ($query) use ($periodStart, $periodEnd) {
                     $query->where('start_date', '<=', $periodStart)->where(
@@ -419,7 +442,7 @@ trait EACTrait
                         }
                     );
                 }
-            )->first();
+            );
     }
 
     /**
@@ -728,6 +751,67 @@ trait EACTrait
             '08' => $this->calculateEACCost08($consumption, $returned, $includeFixed, $date, $date),
             default => $this->calculateEACCost01($consumption, $returned, $includeFixed, $date, $date),
         };
+    }
+
+    /**
+     * The cost of one kWh, as getCurrentRate gives it: for tariffs 01 and 08
+     * either at the full price or covered by solar credits, for tariff 02 at
+     * the standard or the economy rate. Null when the tariff has no data.
+     */
+    public function unitRateCosts(
+        string $tariffCode,
+        bool $creditUnits,
+        bool $economyHour,
+        DateTime $date
+    ): ?EacCosts {
+        if (! $this->hasTariff($tariffCode, $date)) {
+            return null;
+        }
+
+        return match ($tariffCode) {
+            '02' => $economyHour
+                ? $this->calculateEACCost02(0, 1, false, $date, $date)
+                : $this->calculateEACCost02(1, 0, false, $date, $date),
+            '08' => $this->calculateEACCost08(1, $creditUnits ? 1 : 0, false, $date, $date),
+            default => $this->calculateEACCost01(1, $creditUnits ? 1 : 0, false, $date, $date),
+        };
+    }
+
+    /**
+     * Today's per-kWh prices for every tariff with data, for the latest
+     * period. Cached under current-rates; saving or deleting a Tariff, Cost
+     * or Adjustment clears it.
+     *
+     * @return array{period: string, rates: array<string, array<string, float>>}|null
+     */
+    public function currentRates(): ?array
+    {
+        return Cache::remember('current-rates', 3600, function (): ?array {
+            $period = $this->getCurrentValidPeriod();
+            if ($period === null) {
+                return null;
+            }
+
+            $date = $this->periodStart($period);
+            $variants = [
+                '01' => ['full' => [false, false], 'withCredits' => [true, false]],
+                '02' => ['standard' => [false, false], 'economy' => [false, true]],
+                '08' => ['full' => [false, false], 'withCredits' => [true, false]],
+            ];
+
+            $rates = [];
+            foreach ($variants as $tariffCode => $options) {
+                foreach ($options as $name => [$creditUnits, $economyHour]) {
+                    $costs = $this->unitRateCosts($tariffCode, $creditUnits, $economyHour, $date);
+                    if ($costs === null) {
+                        continue 2;
+                    }
+                    $rates[$tariffCode][$name] = $this->formatCostsAPI($costs)['total'];
+                }
+            }
+
+            return ['period' => $period, 'rates' => $rates];
+        });
     }
 
     /**

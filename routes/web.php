@@ -14,7 +14,5 @@ use Illuminate\Support\Facades\Route;
 |
 */
 
-require __DIR__.'/api.php';
-
 Route::get('/{lang?}', [CalculatorController::class, 'index']);
 Route::post('/{lang?}', [CalculatorController::class, 'calculate'])->name('calculator.calculate');
