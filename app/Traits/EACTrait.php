@@ -673,6 +673,35 @@ trait EACTrait
     }
 
     /**
+     * A bill for the API: the total and its parts in euro, rounded to cents
+     * the way the web calculator rounds them. Zero parts are left out, as in
+     * formatCostsAPI.
+     *
+     * @return array{total: float, breakdown: array<string, float>}
+     */
+    public function formatCostsBill(EacCosts $costs): array
+    {
+        $breakdown = [];
+        foreach ([
+            'electricityGeneration',
+            'networkUsage',
+            'ancillaryServices',
+            'meterReading',
+            'electricitySupply',
+            'fuelAdjustment',
+            'publicServiceObligation',
+            'resEsFund',
+        ] as $part) {
+            if ($costs->{$part} > 0) {
+                $breakdown[$part] = round($costs->{$part}, 2);
+            }
+        }
+        $breakdown['vat'] = $costs->calculateVat(2);
+
+        return ['total' => $costs->calculateTotal(2), 'breakdown' => $breakdown];
+    }
+
+    /**
      * Get the valid periods for which we have pricing data
      * formatted for the calculator dropdown
      *

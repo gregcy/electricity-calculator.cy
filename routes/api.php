@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\CalculateCost;
 use App\Http\Controllers\GetCurrentRate;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
@@ -22,3 +23,4 @@ Route::middleware('auth:sanctum')->get(
 );
 
 Route::get('/getCurrentRate', [GetCurrentRate::class, 'index']);
+Route::get('/calculateCost', [CalculateCost::class, 'index']);
