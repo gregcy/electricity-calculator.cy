@@ -1,5 +1,6 @@
 <?php
 
+use App\Models\Adjustment;
 use App\Traits\EACTrait;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -38,11 +39,31 @@ it('gives the same bill as before', function (string $tariff, float $first, floa
     '01: 600 kWh, no fixed' => ['01', 600, 0, false, 236.27, 37.24],
     '02: 400 standard, 200 economy, fixed' => ['02', 400, 200, true, 159.06, 24.92],
     '02: 300 economy only, no fixed' => ['02', 0, 300, false, 54.48, 8.46],
-    '08: 600 kWh (first band), fixed' => ['08', 600, 0, true, 95.2, 15.2],
-    '08: 1500 kWh (second band), fixed' => ['08', 1500, 0, true, 247.52, 39.52],
-    '08: 2500 kWh (third band), fixed' => ['08', 2500, 0, true, 420.55, 67.15],
-    '08: 600 kWh, 200 returned, fixed' => ['08', 600, 200, true, 64.26, 10.26],
+    '08: 600 kWh (first band), fixed' => ['08', 600, 0, true, 167.31, 26.71],
+    '08: 1500 kWh (second band), fixed' => ['08', 1500, 0, true, 427.81, 68.31],
+    '08: 2500 kWh (third band), fixed' => ['08', 2500, 0, true, 744.82, 118.92],
+    '08: 600 kWh, 200 returned, fixed' => ['08', 600, 200, true, 112.34, 17.94],
 ]);
+
+it('charges tariff 08 the month\'s fuel adjustment total when there is no revised price', function () {
+    $costs = $this->eac->calculateEACCost08(600, 0, false, $this->date, $this->date);
+
+    expect(round($costs->fuelAdjustment, 6))->toBe(60.6);
+});
+
+it('charges tariff 08 the revised fuel adjustment price when there is one', function () {
+    Adjustment::query()->where('start_date', '2026-11-01')->update(['revised_fuel_adjustment_price' => 0.095]);
+
+    $costs = $this->eac->calculateEACCost08(600, 0, false, $this->date, $this->date);
+
+    expect(round($costs->fuelAdjustment, 6))->toBe(57.0);
+});
+
+it('charges tariff 08 units 1001 to 2000 at the second band rate once a bill passes 2000 kWh', function () {
+    $costs = $this->eac->calculateEACCost08(2500, 0, false, $this->date, $this->date);
+
+    expect(round($costs->electricityGeneration, 6))->toBe(round(1000 * 0.13 + 1000 * 0.15 + 500 * 0.1789, 6));
+});
 
 it('starts a period on the first of the month', function () {
     expect($this->eac->periodStart('2026-02')->format('Y-m-d H:i:s'))->toBe('2026-02-01 00:00:00');

@@ -16,7 +16,7 @@ uses(RefreshDatabase::class);
 const RATE_GOLDENS = [
     '01/0' => ['measurement' => '€/kWh', 'total' => 0.393785, 'breakdown' => ['electricityGeneration' => 0.1789, 'networkUsage' => 0.0393, 'ancillaryServices' => 0.007, 'fuelAdjustment' => 0.101, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.062075]],
     '01/1' => ['measurement' => '€/kWh', 'total' => 0.055704, 'breakdown' => ['networkUsage' => 0.0393, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'vat' => 0.008894]],
-    '08/0' => ['measurement' => '€/kWh', 'total' => 0.1547, 'breakdown' => ['electricityGeneration' => 0.13, 'vat' => 0.0247]],
+    '08/0' => ['measurement' => '€/kWh', 'total' => 0.27489, 'breakdown' => ['electricityGeneration' => 0.13, 'fuelAdjustment' => 0.101, 'vat' => 0.04389]],
     '08/1' => ['measurement' => '€/kWh', 'total' => 0, 'breakdown' => ['vat' => 0]],
     '02/standard' => ['measurement' => '€/kWh', 'total' => 0.292159, 'breakdown' => ['electricityGeneration' => 0.1909, 'networkUsage' => 0.0429, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.045849]],
     '02/economy' => ['measurement' => '€/kWh', 'total' => 0.181608, 'breakdown' => ['electricityGeneration' => 0.1239, 'networkUsage' => 0.017, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.028198]],

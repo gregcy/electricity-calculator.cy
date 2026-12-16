@@ -360,8 +360,10 @@ trait EACTrait
                 $costs->electricitySupply = 0;
             }
         } elseif (($consumption - $creditUnits) > 2000) {
-            $costs->electricityGeneration = 2000
+            $costs->electricityGeneration = 1000
                 * $tariff->energy_charge_subsidy_first
+                + 1000
+                * $tariff->energy_charge_subsidy_second
                 + ($consumption - $creditUnits - 2000)
                 * $tariff->energy_charge_subsidy_third;
             if ($includeFixed) {
@@ -380,7 +382,7 @@ trait EACTrait
                     $adjustment->revised_fuel_adjustment_price
                     * ($consumption - $creditUnits);
             } else {
-                $costs->fuelAdjustment = $adjustment->cost
+                $costs->fuelAdjustment = $adjustment->total
                     * ($consumption - $creditUnits);
             }
             $costs->addSource(
