@@ -89,6 +89,7 @@ paths:
           schema:
             type: number
             minimum: 0
+            maximum: 1000000
         - name: returned
           in: query
           description: kWh exported to the grid by solar panels under net metering. Tariffs 01 and 08 only.
@@ -96,6 +97,7 @@ paths:
           schema:
             type: number
             minimum: 0
+            maximum: 1000000
             default: 0
         - name: consumptionStandard
           in: query
@@ -104,6 +106,7 @@ paths:
           schema:
             type: number
             minimum: 0
+            maximum: 1000000
             default: 0
         - name: consumptionEconomy
           in: query
@@ -112,6 +115,7 @@ paths:
           schema:
             type: number
             minimum: 0
+            maximum: 1000000
             default: 0
         - name: period
           in: query

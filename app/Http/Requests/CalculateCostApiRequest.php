@@ -52,19 +52,21 @@ class CalculateCostApiRequest extends FormRequest
 
         return [
             'tariffCode' => ['required', Rule::in(['01', '02', '08'])],
-            'consumption' => [Rule::requiredIf($isSingleRate), 'prohibited_if:tariffCode,02', 'numeric', 'gte:0'],
-            'returned' => ['prohibited_if:tariffCode,02', 'numeric', 'gte:0'],
+            'consumption' => [Rule::requiredIf($isSingleRate), 'prohibited_if:tariffCode,02', 'numeric', 'gte:0', 'lte:1000000'],
+            'returned' => ['prohibited_if:tariffCode,02', 'numeric', 'gte:0', 'lte:1000000'],
             'consumptionStandard' => [
                 Rule::requiredIf($tariffCode === '02' && ! $this->filled('consumptionEconomy')),
                 'prohibited_unless:tariffCode,02',
                 'numeric',
                 'gte:0',
+                'lte:1000000',
             ],
             'consumptionEconomy' => [
                 Rule::requiredIf($tariffCode === '02' && ! $this->filled('consumptionStandard')),
                 'prohibited_unless:tariffCode,02',
                 'numeric',
                 'gte:0',
+                'lte:1000000',
             ],
             'period' => ['required', Rule::in(array_keys($this->getValidPeriods()))],
             'includeFixed' => ['boolean'],
@@ -79,12 +81,12 @@ class CalculateCostApiRequest extends FormRequest
     public function messages(): array
     {
         $periods = array_keys($this->getValidPeriods());
-        $twoRate = 'For tariff 02 give consumptionStandard and/or consumptionEconomy in kWh (numbers of 0 or more); they are not used for 01 or 08.';
+        $twoRate = 'For tariff 02 give consumptionStandard and/or consumptionEconomy in kWh (numbers from 0 to 1000000); they are not used for 01 or 08.';
 
         $fieldMessages = [
             'tariffCode' => 'tariffCode must be 01, 02 or 08.',
-            'consumption' => "consumption is the bill's kWh from the grid, a number of 0 or more (use a dot for decimals); it is required for tariffs 01 and 08 and not used for 02. ".$twoRate,
-            'returned' => 'returned is the kWh your solar panels exported, a number of 0 or more; it is not used for tariff 02.',
+            'consumption' => "consumption is the bill's kWh from the grid, a number from 0 to 1000000 (use a dot for decimals); it is required for tariffs 01 and 08 and not used for 02. ".$twoRate,
+            'returned' => 'returned is the kWh your solar panels exported, a number from 0 to 1000000; it is not used for tariff 02.',
             'consumptionStandard' => $twoRate,
             'consumptionEconomy' => $twoRate,
             'period' => 'period must be a month with data, as YYYY-MM, from '.($periods[0] ?? '').' to '.(end($periods) ?: '').'.',

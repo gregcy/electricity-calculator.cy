@@ -110,6 +110,11 @@ describe('with prices', function () {
         'month with no data' => ['consumption=600&period=2027-01', '2026-01 to 2026-11'],
         'includeFixed not a boolean' => ['consumption=600&includeFixed=maybe', 'includeFixed'],
         'negative consumption' => ['consumption=-5', 'consumption'],
+        'consumption too large to be a number' => ['consumption=1e400', 'consumption'],
+        'consumption over a million kWh' => ['consumption=1000001', 'consumption'],
+        'returned too large to be a number' => ['consumption=600&returned=1e400', 'returned'],
+        'standard kWh too large to be a number' => ['tariffCode=02&consumptionStandard=1e400', 'consumptionStandard'],
+        'economy kWh too large to be a number' => ['tariffCode=02&consumptionEconomy=1e400', 'consumptionEconomy'],
     ]);
 
     it('handles a very large consumption', function () {
