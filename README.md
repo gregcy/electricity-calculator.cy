@@ -45,7 +45,7 @@ curl "https://electricity-calculator.cy/api/getCurrentRate?tariffCode=01"
 ```json
 {
   "measurement": "€/kWh",
-  "total": 0.340024,
+  "total": 0.335775,
   "breakdown": {
     "electricityGeneration": 0.1789,
     "networkUsage": 0.0393,

@@ -54,3 +54,10 @@ it('bills through calculateBill the same as calling calculateEACCost01 directly'
 
     expect($bill->calculateTotal(2))->toBe($direct->calculateTotal(2));
 });
+
+it('adds VAT at the same precision as the other parts', function () {
+    $costs = $this->eac->calculateEACCost01(1, 0, false, $this->date, $this->date);
+
+    expect($costs->calculateTotal(6))->toBe(0.393785)
+        ->and($costs->calculateVat(6))->toBe(0.062075);
+});

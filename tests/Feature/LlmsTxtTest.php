@@ -23,9 +23,9 @@ describe('with prices', function () {
         expect($response->headers->get('Content-Type'))->toStartWith('text/markdown');
         $response->assertSee('# Cyprus Electricity Calculator', false)
             ->assertSee('## Current prices (November 2026)', false)
-            ->assertSee('Tariff 01: €0.3917 per kWh', false)
-            ->assertSee('€0.0568 per kWh covered by solar credits', false)
-            ->assertSee('Tariff 02: €0.2963 per kWh standard', false)
+            ->assertSee('Tariff 01: €0.3938 per kWh', false)
+            ->assertSee('€0.0557 per kWh covered by solar credits', false)
+            ->assertSee('Tariff 02: €0.2922 per kWh standard', false)
             ->assertSee('https://electricity-calculator.cy/api/calculateCost?', false)
             ->assertSee('https://electricity-calculator.cy/api/openapi.json', false);
     });

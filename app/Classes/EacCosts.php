@@ -82,7 +82,7 @@ class EacCosts
             round($this->fuelAdjustment, $decimals) +
             round($this->publicServiceObligation, $decimals) +
             round($this->resEsFund, $decimals) +
-            round($this->calculateVat(), $decimals),
+            $this->calculateVat($decimals),
             $decimals
         );
     }

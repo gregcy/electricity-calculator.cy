@@ -26,14 +26,14 @@ describe('with prices', function () {
     it('shows the current tariff 01 price on /en/', function () {
         $this->get('/en/')
             ->assertOk()
-            ->assertSee('Current price (November 2026, tariff 01): €0.392 per kWh, €0.057 per kWh covered by solar credits');
+            ->assertSee('Current price (November 2026, tariff 01): €0.394 per kWh, €0.056 per kWh covered by solar credits');
     });
 
     it('shows it in Greek on /el/', function () {
         $this->get('/el/')
             ->assertOk()
             ->assertSee('Τρέχουσα τιμή (Νοέμβριος 2026, διατίμηση 01)')
-            ->assertSee('0,392');
+            ->assertSee('0,394');
     });
 
     it('shows it on the results page too', function () {
@@ -43,12 +43,12 @@ describe('with prices', function () {
     });
 
     it('shows a new price straight after an import', function () {
-        $this->get('/en/')->assertSee('€0.392 per kWh');
+        $this->get('/en/')->assertSee('€0.394 per kWh');
 
         Adjustment::where('start_date', '2026-11-01')->first()->update(['total' => 0.2]);
 
         $this->get('/en/')
-            ->assertDontSee('€0.392 per kWh')
-            ->assertSee('€0.511 per kWh');
+            ->assertDontSee('€0.394 per kWh')
+            ->assertSee('€0.512 per kWh');
     });
 });

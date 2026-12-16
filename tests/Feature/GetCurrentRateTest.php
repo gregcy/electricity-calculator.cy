@@ -9,16 +9,17 @@ use Illuminate\Support\Carbon;
 uses(RefreshDatabase::class);
 
 /**
- * getCurrentRate's answers as they were before the agent-friendly API work,
- * recorded from the seeded prices (seedEacPrices). Home Assistant reads these.
+ * getCurrentRate's answers for the seeded prices (seedEacPrices). Home Assistant
+ * reads these. Recorded before the agent-friendly API work, then corrected once
+ * when calculateTotal stopped rounding VAT to cents at 6 decimals.
  */
 const RATE_GOLDENS = [
-    '01/0' => ['measurement' => '€/kWh', 'total' => 0.39171, 'breakdown' => ['electricityGeneration' => 0.1789, 'networkUsage' => 0.0393, 'ancillaryServices' => 0.007, 'fuelAdjustment' => 0.101, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.062075]],
-    '01/1' => ['measurement' => '€/kWh', 'total' => 0.05681, 'breakdown' => ['networkUsage' => 0.0393, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'vat' => 0.008894]],
-    '08/0' => ['measurement' => '€/kWh', 'total' => 0.15, 'breakdown' => ['electricityGeneration' => 0.13, 'vat' => 0.0247]],
+    '01/0' => ['measurement' => '€/kWh', 'total' => 0.393785, 'breakdown' => ['electricityGeneration' => 0.1789, 'networkUsage' => 0.0393, 'ancillaryServices' => 0.007, 'fuelAdjustment' => 0.101, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.062075]],
+    '01/1' => ['measurement' => '€/kWh', 'total' => 0.055704, 'breakdown' => ['networkUsage' => 0.0393, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'vat' => 0.008894]],
+    '08/0' => ['measurement' => '€/kWh', 'total' => 0.1547, 'breakdown' => ['electricityGeneration' => 0.13, 'vat' => 0.0247]],
     '08/1' => ['measurement' => '€/kWh', 'total' => 0, 'breakdown' => ['vat' => 0]],
-    '02/standard' => ['measurement' => '€/kWh', 'total' => 0.29631, 'breakdown' => ['electricityGeneration' => 0.1909, 'networkUsage' => 0.0429, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.045849]],
-    '02/economy' => ['measurement' => '€/kWh', 'total' => 0.18341, 'breakdown' => ['electricityGeneration' => 0.1239, 'networkUsage' => 0.017, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.028198]],
+    '02/standard' => ['measurement' => '€/kWh', 'total' => 0.292159, 'breakdown' => ['electricityGeneration' => 0.1909, 'networkUsage' => 0.0429, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.045849]],
+    '02/economy' => ['measurement' => '€/kWh', 'total' => 0.181608, 'breakdown' => ['electricityGeneration' => 0.1239, 'networkUsage' => 0.017, 'ancillaryServices' => 0.007, 'publicServiceObligation' => 0.00051, 'resEsFund' => 0.005, 'vat' => 0.028198]],
 ];
 
 it('answers 503 with a JSON error when there is no tariff data', function () {
@@ -94,8 +95,8 @@ describe('with prices', function () {
 
         expect($current['period'])->toBe('2026-11')
             ->and(array_keys($current['rates']))->toEqualCanonicalizing(['01', '02'])
-            ->and($current['rates']['01'])->toBe(['full' => 0.39171, 'withCredits' => 0.05681])
-            ->and($current['rates']['02'])->toBe(['standard' => 0.29631, 'economy' => 0.18341]);
+            ->and($current['rates']['01'])->toBe(['full' => 0.393785, 'withCredits' => 0.055704])
+            ->and($current['rates']['02'])->toBe(['standard' => 0.292159, 'economy' => 0.181608]);
     });
 
     it('updates the cached current rates when prices change', function () {
