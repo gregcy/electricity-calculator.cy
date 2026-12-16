@@ -36,7 +36,7 @@ function seedNovember2026(): void
     ]);
 
     foreach (['VAT' => 0.19, 'Public Service Obligation' => 0.0005, 'RES and ES Fund' => 0.005] as $name => $value) {
-        (new Cost)->forceFill($dates + ['name' => $name, 'value' => $value, 'public_service_obligation' => 0])->save();
+        Cost::create($dates + ['name' => $name, 'value' => $value]);
     }
 
     Adjustment::create([
