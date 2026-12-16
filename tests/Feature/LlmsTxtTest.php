@@ -30,12 +30,12 @@ describe('with prices', function () {
             ->assertSee('https://electricity-calculator.cy/api/openapi.json', false);
     });
 
-    it('gives no tariff 08 price with solar credits, which EAC does not publish', function () {
+    it('gives no tariff 08 price with solar credits, which are charged per kW of solar panels', function () {
         $this->get('/llms.txt')
             ->assertOk()
             ->assertSee("- Tariff 08: €0.2749 per kWh\n", false)
-            ->assertSee('EAC does not publish how net metering credits are charged on tariff 08', false)
-            ->assertSee('on tariff 08 the result is an estimate', false);
+            ->assertSee('net metering on tariff 08 is charged by the size of the solar system', false)
+            ->assertSee('on tariff 08 the result leaves out the charge per kW of solar panels', false);
     });
 
     it('explains what the current rate applies to and the mistakes to avoid', function () {
@@ -44,6 +44,8 @@ describe('with prices', function () {
             ->assertSee('standard 09:00-23:00, economy 23:00-09:00', false)
             ->assertSee('means "not available", not free electricity', false)
             ->assertSee('the latest month with data', false)
+            ->assertSee('EAC does not offer net metering on tariff 02', false)
+            ->assertSee('ignores parameters it does not know', false)
             ->assertSee('## Common mistakes', false)
             ->assertSee('`returned` above `consumption`', false);
     });

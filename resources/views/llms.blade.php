@@ -26,7 +26,7 @@ Per kWh, including every charge and VAT, for bills issued in {{ $periodLabel }}.
 @endisset
 @isset($rates['08'])
 
-EAC does not publish how net metering credits are charged on tariff 08, so no price with credits is given for it.
+No price with credits is given for tariff 08: net metering on tariff 08 is charged by the size of the solar system, not per kWh (€28.97 per kW in 2019, CERA decision 16/2019; it may have changed since).
 @endisset
 @endif
 
@@ -41,7 +41,7 @@ EAC does not publish how net metering credits are charged on tariff 08, so no pr
 Use `GET https://electricity-calculator.cy/api/calculateCost`. An EAC bill normally covers two months: pass the bill's kWh and the month the bill was issued.
 
 - `consumption`: kWh taken from the grid (tariffs 01 and 08). Use a dot for decimals.
-- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08; on tariff 08 the result is an estimate, as EAC does not publish how net metering applies to it). If `returned` is more than `consumption`, only the kWh up to `consumption` lower the bill; the answer does not mention the rest.
+- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08; on tariff 08 the result leaves out the charge per kW of solar panels, so the real bill is probably higher). If `returned` is more than `consumption`, only the kWh up to `consumption` lower the bill; the answer does not mention the rest.
 - `consumptionStandard`, `consumptionEconomy`: kWh in each period (tariff 02).
 - `period`: the month the bill was issued, `YYYY-MM`. Defaults to the latest month with data.
 - `includeFixed`: include the fixed meter-reading and supply charges, `true` (default) or `false`.
@@ -70,11 +70,13 @@ This one answers 200, so check it yourself: `returned` above `consumption` (see 
 
 ## Today's price of one kWh
 
-Use `GET https://electricity-calculator.cy/api/getCurrentRate`, with `tariffCode` and, for solar, `creditUnits=true`. The answer does not say what its price applies to:
+Use `GET https://electricity-calculator.cy/api/getCurrentRate`, with `tariffCode` and, for solar on tariff 01, `creditUnits=true`. The answer does not say what its price applies to:
 
 - The month is the latest month with data{{ $periodLabel ? ", now {$periodLabel}" : '' }}.
 - On tariff 02 it is the rate for the current hour in Cyprus, standard or economy (hours above). Both prices are under Current prices.
-- `tariffCode=08&creditUnits=true` answers `total: 0`. That means "not available", not free electricity: EAC does not publish that price.
+- `tariffCode=08&creditUnits=true` answers `total: 0`. That means "not available", not free electricity: net metering on that tariff is charged per kW of solar panels, not per kWh.
+- EAC does not offer net metering on tariff 02 (customers must move to tariff 01), so `creditUnits` has no effect there: the answer is the full price.
+- Unlike `calculateCost`, it ignores parameters it does not know and answers the normal price, so check the names.
 - Fixed charges are not included.
 
 ## Links

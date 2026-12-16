@@ -19,7 +19,7 @@
       "get": {
         "summary": "getCurrentRate",
         "operationId": "getCurrentRate",
-        "description": "Today's price of one kWh, without the fixed meter-reading and supply charges. The answer does not say what the price applies to: the month is the latest month with data, and on tariff 02 the price is the one for the current hour in Cyprus, standard (09:00-23:00) or economy (23:00-09:00). https://electricity-calculator.cy/llms.txt gives the month and both tariff 02 prices.",
+        "description": "Today's price of one kWh, without the fixed meter-reading and supply charges. The answer does not say what the price applies to: the month is the latest month with data, and on tariff 02 the price is the one for the current hour in Cyprus, standard (09:00-23:00) or economy (23:00-09:00). https://electricity-calculator.cy/llms.txt gives the month and both tariff 02 prices. Unlike calculateCost, this ignores parameters it does not know and answers the normal price.",
         "parameters": [
           {
             "name": "tariffCode",
@@ -39,7 +39,7 @@
           {
             "name": "creditUnits",
             "in": "query",
-            "description": "Whether the kWh is covered by credit units from net metering (solar). Accepts true, false, 1 or 0. On tariff 08 the answer with credits has a total of 0, which means \"not available\", not free electricity: EAC does not publish how net metering credits are charged on it.",
+            "description": "Whether the kWh is covered by credit units from net metering (solar). Accepts true, false, 1 or 0. On tariff 08 the answer with credits has a total of 0, which means \"not available\", not free electricity: net metering on that tariff is charged per kW of solar panels, not per kWh. It has no effect on tariff 02, where EAC does not offer net metering (customers must move to tariff 01): the answer is the full price.",
             "required": false,
             "schema": {
               "type": "boolean",
@@ -134,7 +134,7 @@
           {
             "name": "returned",
             "in": "query",
-            "description": "kWh exported to the grid by solar panels under net metering. Tariffs 01 and 08 only. On tariff 08 the result is an estimate: EAC does not publish how net metering credits are charged on it. If this is more than consumption, only the kWh up to consumption lower the bill; the answer does not mention the rest.",
+            "description": "kWh exported to the grid by solar panels under net metering. Tariffs 01 and 08 only. On tariff 08 the result leaves out the charge per kW of solar panels (CERA decision 16/2019), so the real bill is probably higher. EAC does not offer net metering on tariff 02. If this is more than consumption, only the kWh up to consumption lower the bill; the answer does not mention the rest.",
             "required": false,
             "schema": {
               "type": "number",
