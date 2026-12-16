@@ -27,8 +27,10 @@ Works out what electricity costs in Cyprus from EAC (Electricity Authority of Cy
 
 ## Public API
 
-- `GET /api/getCurrentRate?tariffCode=01|02|08&creditUnits=0|1`, routed in `routes/api.php`.
-- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php` and `formatCostsAPI`. `public/api/index.php` is a pre-built Redoc page of it, served directly by the web server at `/api`: `npm run build` rebuilds it from `api.yaml` (the `build:api-docs` script, `@redocly/cli`), so the deploy hook keeps live in step. It stays committed so `/api` works without a Node build: run `vendor/bin/sail npm run build:api-docs` and commit it when `api.yaml` changes.
+- `GET /api/getCurrentRate?tariffCode=01|02|08&creditUnits=true|false|1|0` (per-kWh price) and `GET /api/calculateCost` (a whole bill, through `EACTrait::calculateBill`, the same code as the web form), routed in `routes/api.php` under the `api` group (60 a minute per IP). `routes/web.php` must not include `api.php`.
+- **Don't change `getCurrentRate`'s answers for requests that work today.** Greg's Home Assistant reads it (`tariffCode=01&creditUnits=0|1`); `tests/Feature/GetCurrentRateTest.php` pins them.
+- `api.yaml` is the hand-written OpenAPI spec. Keep it in step with `routes/api.php`, `formatCostsAPI` and `formatCostsBill`. `npm run build:api-docs` (run by `npm run build`, so by the deploy hook) builds two files from it with `@redocly/cli`: `public/api/index.php`, the Redoc page served directly by the web server at `/api`, and `public/api/openapi.json`, the spec agents read (linked from the page head and llms.txt). Both stay committed so they work without a Node build: run `vendor/bin/sail npm run build:api-docs` and commit them when `api.yaml` changes. `tests/Feature/OpenApiSpecTest.php` fails if `openapi.json` falls behind.
+- On Sail (`php artisan serve`), `/api/<anything>` is answered by `public/api/index.php`, because PHP's built-in server picks the nearest `index.php`. Use `/index.php/api/...` to call the API locally; nginx in production routes it to Laravel.
 
 ## Local development
 

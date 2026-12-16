@@ -4,7 +4,7 @@
     "scripts": {
         "dev": "vite",
         "build": "vite build && npm run build:api-docs",
-        "build:api-docs": "redocly build-docs api.yaml --output public/api/index.php"
+        "build:api-docs": "redocly build-docs api.yaml --output public/api/index.php && redocly bundle api.yaml --ext json --output public/api/openapi.json"
     },
     "devDependencies": {
         "@redocly/cli": "^2.89.0",

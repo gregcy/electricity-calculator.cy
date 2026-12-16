@@ -29,10 +29,14 @@ You can see a live version of the application at [https://electricity-calculator
 
 ## API
 
-The API has one endpoint, `GET /api/getCurrentRate`. It returns the current cost of one kWh in euro with a breakdown. Parameters:
+The API has two endpoints. Both are `GET`, need no key and are limited to 60 requests a minute per IP.
+
+### `GET /api/getCurrentRate`
+
+The current cost of one kWh in euro, with a breakdown. Parameters:
 
 - `tariffCode`: `01` single-rate domestic (default), `02` two-rate domestic, `08` vulnerable customers.
-- `creditUnits`: `1` if you have credit units from net metering (default `0`).
+- `creditUnits`: `true`/`1` if the kWh is covered by credit units from net metering (default `false`).
 
 ```bash
 curl "https://electricity-calculator.cy/api/getCurrentRate?tariffCode=01"
@@ -53,7 +57,24 @@ curl "https://electricity-calculator.cy/api/getCurrentRate?tariffCode=01"
 }
 ```
 
-The full specification is in [`api.yaml`](api.yaml) (OpenAPI 3), and the rendered documentation is at [electricity-calculator.cy/api](https://electricity-calculator.cy/api).
+### `GET /api/calculateCost`
+
+The cost of a whole bill, worked out the same way as the web calculator. Parameters:
+
+- `tariffCode`: as above (default `01`).
+- `consumption`: kWh from the grid on the bill (tariffs 01 and 08).
+- `returned`: kWh exported by solar panels under net metering (tariffs 01 and 08, default 0).
+- `consumptionStandard`, `consumptionEconomy`: kWh in each period (tariff 02).
+- `period`: the month the bill was issued, `YYYY-MM` (default: the latest month with data).
+- `includeFixed`: include the meter-reading and supply charges (default `true`).
+
+```bash
+curl "https://electricity-calculator.cy/api/calculateCost?tariffCode=01&consumption=600&returned=200"
+```
+
+The answer has the tariff, period, the inputs, `total` in euro and a `breakdown`. Invalid input answers `400` with `{"error": "..."}` saying what to change.
+
+The full specification is in [`api.yaml`](api.yaml) (OpenAPI 3), published as JSON at [electricity-calculator.cy/api/openapi.json](https://electricity-calculator.cy/api/openapi.json). The rendered documentation is at [electricity-calculator.cy/api](https://electricity-calculator.cy/api).
 
 ## Installation/Setup
 
